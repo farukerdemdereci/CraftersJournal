@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct AlbionCraftersLodgeApp: App {
+
+    @State private var showSplash = true
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainTabView()
         }
     }
 }
