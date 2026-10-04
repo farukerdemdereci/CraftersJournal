@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct LiquidityCalculator {
+struct OpportunityLiquidityCalculator {
 
     private let minimumActiveDaysPerCity = 3
 
@@ -22,14 +22,10 @@ struct LiquidityCalculator {
         variant: ItemVariant,
         history: [MarketHistoryResponse],
         locations: [String]
-    ) -> LiquidityResult {
+    ) -> OpportunityLiquidityResult {
 
         for days in [7, 30] {
-
-            let filteredHistory = filterHistory(
-                history,
-                days: days
-            )
+            let filteredHistory = filterHistory(history, days: days)
 
             if let result = calculateLiquidity(
                 variant: variant,
@@ -41,7 +37,7 @@ struct LiquidityCalculator {
             }
         }
 
-        return LiquidityResult(
+        return OpportunityLiquidityResult(
             score: nil,
             level: .unknown,
             qualifyingCityCount: 0,
@@ -54,7 +50,7 @@ struct LiquidityCalculator {
         history: [MarketHistoryResponse],
         locations: [String],
         historyDays: Int
-    ) -> LiquidityResult? {
+    ) -> OpportunityLiquidityResult? {
 
         var totalLiquidityScore = 0.0
         var qualifyingQualityCount = 0
@@ -89,8 +85,7 @@ struct LiquidityCalculator {
                             point.timestamp.prefix(10)
                         )
 
-                        salesByDay[day, default: 0] +=
-                            point.itemCount
+                        salesByDay[day, default: 0] += point.itemCount
                     }
                 }
 
@@ -100,16 +95,10 @@ struct LiquidityCalculator {
                     continue
                 }
 
-                let totalObservedSales =
-                    salesByDay.values.reduce(0, +)
+                let totalObservedSales = salesByDay.values.reduce(0, +)
 
-                let averageDailySales =
-                    Double(totalObservedSales) /
-                    Double(activeDays)
-
-                cityDailySales.append(
-                    averageDailySales
-                )
+                let averageDailySales = Double(totalObservedSales) / Double(activeDays)
+                cityDailySales.append(averageDailySales)
 
                 usedCities.insert(location)
             }
@@ -118,17 +107,9 @@ struct LiquidityCalculator {
                 continue
             }
 
-            let averageCityDailySales =
-                cityDailySales.reduce(0, +) /
-                Double(cityDailySales.count)
-
-            let estimatedQualityWeeklySales =
-                averageCityDailySales *
-                Double(locations.count) *
-                7.0
-
-            totalLiquidityScore +=
-                estimatedQualityWeeklySales
+            let averageCityDailySales = cityDailySales.reduce(0, +) / Double(cityDailySales.count)
+            let estimatedQualityWeeklySales = averageCityDailySales * Double(locations.count) * 7.0
+            totalLiquidityScore += estimatedQualityWeeklySales
 
             qualifyingQualityCount += 1
         }
@@ -137,25 +118,18 @@ struct LiquidityCalculator {
             return nil
         }
 
-        return LiquidityResult(
+        return OpportunityLiquidityResult(
             score: totalLiquidityScore,
-            level: LiquidityLevel.from(
-                score: totalLiquidityScore
-            ),
+            level: OpportunityLiquidityLevel.from(score: totalLiquidityScore),
             qualifyingCityCount: usedCities.count,
             historyDays: historyDays
         )
     }
 
-    private func filterHistory(
-        _ history: [MarketHistoryResponse],
-        days: Int
-    ) -> [MarketHistoryResponse] {
+    private func filterHistory(_ history: [MarketHistoryResponse], days: Int) -> [MarketHistoryResponse] {
 
         guard let cutoffDate = Calendar.current.date(
-            byAdding: .day,
-            value: -days,
-            to: Date()
+            byAdding: .day, value: -days, to: Date()
         ) else {
             return history
         }
@@ -165,9 +139,7 @@ struct LiquidityCalculator {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
 
-        let cutoffDay = formatter.string(
-            from: cutoffDate
-        )
+        let cutoffDay = formatter.string(from: cutoffDate)
 
         return history.compactMap { response in
 

@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum OpportunityMarketHistoryAnalyzer {
+enum MarketHistoryAnalyzer {
 
     static func calculateSummary(history: [MarketHistoryResponse]) -> MarketHistorySummary? {
 

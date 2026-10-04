@@ -13,6 +13,7 @@ struct CraftItemListView: View {
     let viewModel: CraftItemListViewModel
 
     @State private var searchText = ""
+    @FocusState private var isSearchFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -25,6 +26,7 @@ struct CraftItemListView: View {
                         searchBar
                         contentSection
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding(.top, 6)
                     }
                     .padding(.top, geometry.safeAreaInsets.top + 10)
                 }
@@ -42,9 +44,13 @@ struct CraftItemListView: View {
     // MARK: - Background
 
     private var background: some View {
-        Image("parchment_craft_list_background")
+        Image("craft")
             .resizable()
             .ignoresSafeArea()
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isSearchFocused = false
+            }
     }
 
     // MARK: - Header
@@ -64,12 +70,16 @@ struct CraftItemListView: View {
             Spacer()
         }
         .padding()
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isSearchFocused = false
+        }
     }
 
     // MARK: - Search
 
     private var searchBar: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             HStack(spacing: 10) {
 
                 Image(systemName: "magnifyingglass")
@@ -80,7 +90,14 @@ struct CraftItemListView: View {
                         AppColors.textColor.opacity(0.80)
                     )
 
-                TextField("Find a recipe...", text: $searchText)
+                TextField(
+                    "",
+                    text: $searchText,
+                    prompt: Text("Find a recipe...")
+                        .foregroundStyle(
+                            AppColors.textColor.opacity(0.75)
+                        )
+                )
                 .font(
                     .system(
                         size: 20,
@@ -91,6 +108,7 @@ struct CraftItemListView: View {
                 .foregroundStyle(AppColors.textColor)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .focused($isSearchFocused)
 
                 if !searchText.isEmpty {
                     Button {
@@ -100,7 +118,8 @@ struct CraftItemListView: View {
                             .font(
                                 .system(size: 14, weight: .semibold)
                             )
-                            .foregroundStyle(AppColors.textColor.opacity(0.60)
+                            .foregroundStyle(
+                                AppColors.textColor.opacity(0.60)
                             )
                     }
                     .buttonStyle(.plain)
@@ -123,11 +142,17 @@ struct CraftItemListView: View {
             Spacer()
 
         case .loading:
-            loadingState
+            LoadingStateView(
+                text: "Loading items..."
+            )
 
         case .loaded:
             if filteredVariants.isEmpty {
-                emptyState
+                EmptyStateView(
+                    systemImage: "magnifyingglass",
+                    title: "No Recipes Found",
+                    message: "Try searching for another item."
+                )
             } else {
                 itemList
             }
@@ -135,7 +160,10 @@ struct CraftItemListView: View {
         case .error(let message):
             ErrorStateView(
                 title: "Something Went Wrong",
-                message: message
+                message: message,
+                onRetry: {
+                    viewModel.loadItems()
+                }
             )
         }
     }
@@ -146,85 +174,35 @@ struct CraftItemListView: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(filteredVariants, id: \.uniqueName) { variant in
-                    
+
                     NavigationLink {
                         CraftItemDetailView(variant: variant)
-                        
+
                     } label: {
                         CraftItemRowView(variant: variant)
                     }
                     .buttonStyle(.plain)
-                    
+
                     ParchmentDivider()
                         .padding(.horizontal, 24)
                 }
             }
         }
-        .padding(.bottom, 42)
-        .padding(.top, 28)
+        .padding(.bottom, 34)
+        .padding(.top, 32)
         .scrollDismissesKeyboard(.interactively)
         .scrollIndicators(.hidden)
         .background {
             cardBackground
         }
-        .padding(.horizontal, 10)
-    }
-
-    // MARK: - Loading
-
-    private var loadingState: some View {
-        VStack(spacing: 10) {
-            Spacer()
-
-            ProgressView()
-                .tint(AppColors.textColor)
-
-            Text("Loading items...")
-                .font(
-                    .system(size: 16, design: .serif)
-                )
-                .foregroundStyle(AppColors.secondaryTextColor)
-
-            Spacer()
-            Spacer()
-        }
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity
+        .contentShape(Rectangle())
+        .simultaneousGesture(
+            TapGesture()
+                .onEnded {
+                    isSearchFocused = false
+                }
         )
-    }
-
-    // MARK: - Empty State
-
-    private var emptyState: some View {
-        VStack(spacing: 10) {
-            Spacer()
-
-            Image(systemName: "magnifyingglass")
-                .font(
-                    .system(size: 30)
-                )
-                .foregroundStyle(AppColors.secondaryTextColor)
-
-            Text("No Recipes Found")
-                .font(
-                    .system(
-                        size: 20,
-                        weight: .bold,
-                        design: .serif
-                    )
-                )
-                .foregroundStyle(AppColors.textColor)
-
-            Text("Try searching for another item.")
-            .font(
-                .system(size: 13, design: .serif)
-            )
-            .foregroundStyle(AppColors.secondaryTextColor)
-
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 10)
     }
 
     // MARK: - Filtering
@@ -246,7 +224,7 @@ struct CraftItemListView: View {
                 )
         }
     }
-    
+
     private var cardBackground: some View {
         Image("parchment_card_5")
             .resizable()

@@ -15,16 +15,25 @@ struct MarketFlipCardView: View {
     var body: some View {
         VStack(alignment: .center, spacing: 8) {
             cardHeader
-            parchmentDivider
+            
+            ParchmentDivider()
+                .padding(.horizontal, 10)
+                .padding(.bottom, 6)
+            
             marketRoute
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
-        .padding(.top, 20)
+        .padding(.top, 28)
         .padding(.bottom, 28)
         .background {
             cardBackground
         }
-        .shadow(color: .black.opacity(0.20), radius: 4, y: 3)
+        .shadow(
+            color: .black.opacity(0.20),
+            radius: 4,
+            y: 3
+        )
     }
 
     // MARK: - Background
@@ -38,52 +47,69 @@ struct MarketFlipCardView: View {
 
     private var cardHeader: some View {
         HStack(spacing: 6) {
-            Spacer()
-
-            AlbionItemImageView(uniqueName: opportunity.itemID, size: 70)
+            
+            AlbionItemImageView(
+                uniqueName: opportunity.itemID,
+                size: 70
+            )
+            .padding(.leading)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(opportunity.displayName)
-                    .font(.system(size: 14, weight: .bold, design: .serif))
+                    .font(
+                        .system(
+                            size: 14,
+                            weight: .bold,
+                            design: .serif
+                        )
+                    )
                     .lineLimit(1)
                     .minimumScaleFactor(0.70)
 
                 Text(opportunity.quality.name)
                     .font(.caption)
-                    .foregroundStyle(AppColors.secondaryTextColor)
+                    .foregroundStyle(
+                        AppColors.secondaryTextColor
+                    )
             }
-
-            Spacer()
-            Spacer()
-            Spacer()
-
+            .padding(.trailing)
+            
             VStack(alignment: .trailing, spacing: 4) {
-                Text(formatProfit(opportunity.grossProfit))
-                    .font(.system(size: 18, weight: .bold, design: .serif))
-                    .foregroundStyle(AppColors.profitColor)
+                Text(
+                    formatProfit(
+                        opportunity.grossProfit
+                    )
+                )
+                .font(
+                    .system(
+                        size: 18,
+                        weight: .bold,
+                        design: .serif
+                    )
+                )
+                .foregroundStyle(
+                    AppColors.profitColor
+                )
 
-                Text(String(format: "%.1f%%", opportunity.profitMargin))
-                    .font(.caption)
-                    .foregroundStyle(AppColors.secondaryTextColor)
+                Text(
+                    String(
+                        format: "%.1f%%",
+                        opportunity.profitMargin
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(
+                    AppColors.secondaryTextColor
+                )
             }
-
-            Spacer()
+            .padding(.trailing)
         }
-    }
-
-    // MARK: - Divider
-
-    private var parchmentDivider: some View {
-        ParchmentDivider()
-            .frame(width: 360)
     }
 
     // MARK: - Market Route
 
     private var marketRoute: some View {
         HStack(alignment: .center, spacing: 4) {
-            Spacer()
-
             marketSide(
                 title: "BUY FROM SELL ORDER",
                 city: opportunity.sourceCity,
@@ -91,10 +117,18 @@ struct MarketFlipCardView: View {
                 date: opportunity.sourceDate,
                 alignment: .leading
             )
+            .padding(.leading)
 
             Image(systemName: "arrow.right")
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(AppColors.secondaryTextColor.opacity(0.72))
+                .font(
+                    .system(
+                        size: 19,
+                        weight: .medium
+                    )
+                )
+                .foregroundStyle(
+                    AppColors.secondaryTextColor.opacity(0.72)
+                )
                 .frame(width: 18)
 
             marketSide(
@@ -104,8 +138,7 @@ struct MarketFlipCardView: View {
                 date: opportunity.targetDate,
                 alignment: .trailing
             )
-
-            Spacer()
+            .padding(.trailing)
         }
     }
 
@@ -119,12 +152,22 @@ struct MarketFlipCardView: View {
 
         VStack(alignment: alignment, spacing: 8) {
             Text(title)
-                .font(.system(size: 10, weight: .bold, design: .serif))
-                .foregroundStyle(AppColors.secondaryTextColor)
+                .font(
+                    .system(
+                        size: 10,
+                        weight: .bold,
+                        design: .serif
+                    )
+                )
+                .foregroundStyle(
+                    AppColors.secondaryTextColor
+                )
                 .lineLimit(1)
                 .frame(
                     maxWidth: .infinity,
-                    alignment: alignment == .leading ? .leading : .center
+                    alignment: alignment == .leading
+                    ? .leading
+                    : .center
                 )
 
             HStack(spacing: 6) {
@@ -132,29 +175,60 @@ struct MarketFlipCardView: View {
                     Spacer(minLength: 0)
                 }
 
-                Image(CityImageResolver.imageName(for: city))
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 44, height: 44)
+                Image(
+                    CityImageResolver.imageName(
+                        for: city
+                    )
+                )
+                .resizable()
+                .scaledToFit()
+                .frame(
+                    width: 44,
+                    height: 44
+                )
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(city)
-                        .font(.system(size: 12, weight: .bold, design: .serif))
+                        .font(
+                            .system(
+                                size: 12,
+                                weight: .bold,
+                                design: .serif
+                            )
+                        )
                         .lineLimit(1)
 
                     HStack(spacing: 6) {
                         Image("silver")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 14, height: 14)
+                            .frame(
+                                width: 14,
+                                height: 14
+                            )
 
-                        Text(formatNumber(price))
-                            .font(.system(size: 12, weight: .semibold, design: .serif))
+                        Text(
+                            formatNumber(price)
+                        )
+                        .font(
+                            .system(
+                                size: 12,
+                                weight: .semibold,
+                                design: .serif
+                            )
+                        )
                     }
 
-                    Label(MarketDateFormatter.timeAgo(from: date), systemImage: "clock")
-                        .font(.caption2)
-                        .foregroundStyle(AppColors.secondaryTextColor)
+                    Label(
+                        MarketDateFormatter.timeAgo(
+                            from: date
+                        ),
+                        systemImage: "clock"
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(
+                        AppColors.secondaryTextColor
+                    )
                 }
 
                 if alignment == .leading {
@@ -164,19 +238,24 @@ struct MarketFlipCardView: View {
         }
         .frame(
             maxWidth: .infinity,
-            alignment: alignment == .leading ? .leading : .trailing
+            alignment: alignment == .leading
+            ? .leading
+            : .trailing
         )
     }
 
     // MARK: - Presentation
-    
+
     private func formatProfit(_ value: Int) -> String {
         let sign = value >= 0 ? "+" : ""
+
         return "\(sign)\(formatNumber(value))"
     }
 
     private func formatNumber(_ value: Int) -> String {
-        value.formatted(.number.grouping(.automatic))
+        value.formatted(
+            .number.grouping(.automatic)
+        )
     }
 }
 

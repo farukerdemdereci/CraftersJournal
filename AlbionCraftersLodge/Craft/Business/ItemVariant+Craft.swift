@@ -6,3 +6,10 @@
 //
 
 import Foundation
+
+extension ItemVariant {
+
+    var craftCity: CraftCity? {
+        CraftCityBonus.city(for: category)
+    }
+}

@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum ResourceDisplayNameMapper {
+enum ResourceDisplayNameMapper { //Resource sadece craft tarafında gösteriliyor.
 
     private static let displayNames: [String: String] = {
         let items = (try? ItemListService().fetchItems()) ?? []
@@ -23,21 +23,25 @@ enum ResourceDisplayNameMapper {
 
     static func displayName(for resourceID: String) -> String {
 
-        if let displayName = displayNames[resourceID],
-           displayName != resourceID {
+        let lookupResourceID = resourceID
+            .components(separatedBy: "@")
+            .first ?? resourceID
+
+        if let displayName = displayNames[lookupResourceID],
+           displayName != lookupResourceID {
             return displayName
         }
 
-        guard let levelRange = resourceID.range(of: "_LEVEL") else {
+        guard let levelRange = lookupResourceID.range(of: "_LEVEL") else {
             return resourceID
         }
 
         let baseID = String(
-            resourceID[..<levelRange.lowerBound]
+            lookupResourceID[..<levelRange.lowerBound]
         )
 
         let level = String(
-            resourceID[levelRange.upperBound...]
+            lookupResourceID[levelRange.upperBound...]
         )
 
         guard let displayName = displayNames[baseID],

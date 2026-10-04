@@ -28,19 +28,9 @@ final class CraftItemListViewModel {
         do {
             let items = try itemListService.fetchItems()
 
-            variants = items
-                .filter {
-                    AllowedCategories.values.contains($0.category) &&
-                    !$0.uniqueName.contains("_ARTEFACT_") &&
-                    !$0.uniqueName.hasSuffix("_BP") &&
-                    !$0.uniqueName.hasPrefix("UNIQUE_")
-                }
-                .flatMap {
-                    ItemVariantMapper.createVariants($0)
-                }
-                .filter {
-                    !$0.recipes.isEmpty
-                }
+            variants = ItemVariantMapper.createCraftableVariants(
+                from: items
+            )
 
             state = .loaded
 

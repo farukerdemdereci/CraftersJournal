@@ -7,10 +7,9 @@
 
 import Foundation
 
-struct LiquidityResult {
-
+struct OpportunityLiquidityResult {
     let score: Double?
-    let level: LiquidityLevel
+    let level: OpportunityLiquidityLevel
     let qualifyingCityCount: Int
     let historyDays: Int?
 }

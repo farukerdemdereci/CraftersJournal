@@ -13,7 +13,7 @@ enum NetworkError: LocalizedError {
     case rateLimited
     case serverError
     case unknown
-
+    
     var errorDescription: String? {
         switch self {
         case .invalidURL:
@@ -21,13 +21,13 @@ enum NetworkError: LocalizedError {
             
         case .invalidResponse:
             return "Sunucudan geçersiz yanıt alındı."
-
+            
         case .rateLimited:
             return "Çok fazla istek gönderildi. Biraz sonra tekrar deneyin."
-
+            
         case .serverError:
             return "Sunucu hatası oluştu."
-
+            
         case .unknown:
             return "Bir hata oluştu."
         }

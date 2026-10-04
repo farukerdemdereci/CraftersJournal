@@ -8,7 +8,7 @@
 import Foundation
 
 enum CraftCityBonus {
-    static func city(for category: String) -> City? {
+    static func city(for category: String) -> CraftCity? {
         switch category {
             
         case

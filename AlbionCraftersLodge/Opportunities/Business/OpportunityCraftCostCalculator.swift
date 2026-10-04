@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct CraftCostCalculator {
+struct OpportunityCraftCostCalculator {
 
     static func returnRate(isFocusEnabled: Bool) -> Double {
         let productionBonus = isFocusEnabled ? 92.0 : 33.0

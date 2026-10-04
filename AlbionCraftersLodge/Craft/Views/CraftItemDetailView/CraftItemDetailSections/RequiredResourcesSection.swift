@@ -14,16 +14,42 @@ struct RequiredResourcesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Required Resources")
-                .font(
-                    .system(size: 20, weight: .bold, design: .serif)
-                )
-                .foregroundStyle(AppColors.textColor)
+            HStack {
+                Text("Required Resources")
+                    .font(
+                        .system(size: 20, weight: .bold, design: .serif)
+                    )
+                    .foregroundStyle(AppColors.textColor)
 
-            ForEach(viewModel.result.resources) { resource in
-                resourceRow(resource)
+                Spacer()
+
+                if viewModel.isLoadingPrices {
+                    Text("Loading prices...")
+                        .font(
+                            .system(size: 12, design: .serif)
+                        )
+                        .foregroundStyle(AppColors.secondaryTextColor)
+                }
+            }
+
+            if viewModel.result.resources.isEmpty {
+                Text("No resources found for this recipe.")
+                    .font(
+                        .system(size: 14, design: .serif)
+                    )
+                    .foregroundStyle(AppColors.secondaryTextColor)
+
+            } else {
+                ForEach(viewModel.result.resources) { resource in
+                    resourceRow(resource)
+                }
             }
         }
+        .frame(
+            maxWidth: .infinity,
+            minHeight: 150,
+            alignment: .topLeading
+        )
         .padding(.horizontal, 28)
         .padding(.top, 32)
         .padding(.bottom, 32)

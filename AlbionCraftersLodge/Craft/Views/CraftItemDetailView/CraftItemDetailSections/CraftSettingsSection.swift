@@ -13,7 +13,7 @@ struct CraftSettingsSection: View {
     @FocusState private var isInputFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Craft Settings")
                 .font(
                     .system(size: 20, weight: .bold, design: .serif)
@@ -34,6 +34,11 @@ struct CraftSettingsSection: View {
 
             resourceReturnRow
         }
+        .frame(
+            maxWidth: .infinity,
+            minHeight: 150,
+            alignment: .topLeading
+        )
         .padding(.horizontal, 28)
         .padding(.top, 32)
         .padding(.bottom, 32)
@@ -57,7 +62,9 @@ struct CraftSettingsSection: View {
 
             HStack(spacing: 12) {
                 quantityButton(systemName: "minus") {
-                    guard viewModel.quantity > 1 else {
+                    isInputFocused = false
+
+                    guard viewModel.quantity > 0 else {
                         return
                     }
 
@@ -65,19 +72,20 @@ struct CraftSettingsSection: View {
                 }
 
                 TextField("0", value: $viewModel.quantity, format: .number)
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.center)
-                .font(
-                    .system(size: 18, weight: .medium, design: .serif)
-                )
-                .foregroundStyle(AppColors.textColor)
-                .frame(width: 40)
-                .focused($isInputFocused)
-                .onChange(of: viewModel.quantity) {
-                    viewModel.calculate()
-                }
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.center)
+                    .font(
+                        .system(size: 18, weight: .medium, design: .serif)
+                    )
+                    .foregroundStyle(AppColors.textColor)
+                    .frame(width: 40)
+                    .focused($isInputFocused)
+                    .onChange(of: viewModel.quantity) {
+                        viewModel.calculate()
+                    }
 
                 quantityButton(systemName: "plus") {
+                    isInputFocused = false
                     viewModel.quantity += 1
                 }
             }
@@ -87,7 +95,10 @@ struct CraftSettingsSection: View {
 
     // MARK: - Quantity Button
 
-    private func quantityButton(systemName: String, action: @escaping () -> Void) -> some View {
+    private func quantityButton(
+        systemName: String,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(
@@ -125,6 +136,8 @@ struct CraftSettingsSection: View {
             Spacer()
 
             Button {
+                isInputFocused = false
+
                 withAnimation(
                     .easeInOut(duration: 0.18)
                 ) {
@@ -161,6 +174,10 @@ struct CraftSettingsSection: View {
             .buttonStyle(.plain)
         }
         .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isInputFocused = false
+        }
     }
 
     // MARK: - Daily Production Bonus
@@ -177,18 +194,24 @@ struct CraftSettingsSection: View {
                 ForEach(
                     Array(
                         DailyProductionBonus.allCases.enumerated()
-                    ),id: \.offset) { index, bonus in
+                    ), id: \.offset
+                ) { index, bonus in
 
                     let isSelected = viewModel.dailyProductionBonus == bonus
 
                     Button {
+                        isInputFocused = false
                         viewModel.dailyProductionBonus = bonus
                         viewModel.calculate()
 
                     } label: {
                         Text(bonus.title)
                             .font(
-                                .system(size: 16, weight: isSelected ? .bold : .semibold, design: .serif)
+                                .system(
+                                    size: 16,
+                                    weight: isSelected ? .bold : .semibold,
+                                    design: .serif
+                                )
                             )
                             .foregroundStyle(AppColors.textColor)
                             .frame(maxWidth: .infinity)
@@ -202,7 +225,8 @@ struct CraftSettingsSection: View {
                                         .overlay {
                                             RoundedRectangle(cornerRadius: 7)
                                                 .stroke(
-                                                    AppColors.textColor.opacity(0.30), lineWidth: 1
+                                                    AppColors.textColor.opacity(0.30),
+                                                    lineWidth: 1
                                                 )
                                         }
                                 }
@@ -229,10 +253,17 @@ struct CraftSettingsSection: View {
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 9)
-                    .stroke(AppColors.textColor.opacity(0.10), lineWidth: 1)
+                    .stroke(
+                        AppColors.textColor.opacity(0.10),
+                        lineWidth: 1
+                    )
             }
         }
         .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isInputFocused = false
+        }
     }
 
     // MARK: - Craft City
@@ -246,13 +277,17 @@ struct CraftSettingsSection: View {
 
             Spacer()
 
-            Text(CityCraftBonus.city(for: viewModel.variant.category)?.rawValue ?? "-")
-            .font(
-                .system(size: 18, weight: .semibold, design: .serif)
-            )
+            Text(viewModel.variant.craftCity?.rawValue ?? "-")
+                .font(
+                    .system(size: 18, weight: .semibold, design: .serif)
+                )
         }
         .foregroundStyle(AppColors.textColor)
         .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isInputFocused = false
+        }
     }
 
     // MARK: - Resource Return
@@ -266,7 +301,10 @@ struct CraftSettingsSection: View {
 
             Spacer()
 
-            Text(viewModel.result.returnRate.formatted(.percent.precision(.fractionLength(1)
+            Text(
+                viewModel.result.returnRate.formatted(
+                    .percent.precision(
+                        .fractionLength(1)
                     )
                 )
             )
@@ -276,6 +314,10 @@ struct CraftSettingsSection: View {
         }
         .foregroundStyle(AppColors.textColor)
         .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isInputFocused = false
+        }
     }
 
     // MARK: - Divider
@@ -287,10 +329,14 @@ struct CraftSettingsSection: View {
             )
             .frame(height: 1)
     }
-    
+
     private var cardBackground: some View {
         Image("parchment_card_3")
             .resizable()
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isInputFocused = false
+            }
     }
 }
 

@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MainTabView: View {
 
-    @State private var craftOpportunitiesViewModel = CraftOpportunitiesViewModel()
+    @State private var craftOpportunitiesViewModel = OpportunitiesViewModel()
     @State private var marketFlipViewModel = MarketFlipViewModel()
     @State private var craftCalculatorEntryViewModel =
         CraftItemListViewModel()
@@ -25,37 +25,21 @@ struct MainTabView: View {
     }
 
     var body: some View {
+        
         TabView {
-
-            CraftOpportunitiesView(
-                viewModel: craftOpportunitiesViewModel
-            )
+            OpportunitiesView(viewModel: craftOpportunitiesViewModel)
             .tabItem {
-                Label(
-                    "Fırsatlar",
-                    systemImage: "chart.line.uptrend.xyaxis"
-                )
+                Label("Fırsatlar", systemImage: "chart.line.uptrend.xyaxis")
             }
 
-            MarketFlipView(
-                viewModel: marketFlipViewModel,
-                variants: flipVariants
-            )
+            MarketFlipView(viewModel: marketFlipViewModel, variants: flipVariants)
             .tabItem {
-                Label(
-                    "Flipping",
-                    systemImage: "arrow.left.arrow.right"
-                )
+                Label("Flipping", systemImage: "arrow.left.arrow.right")
             }
 
-            CraftItemListView(
-                viewModel: craftCalculatorEntryViewModel
-            )
+            CraftItemListView(viewModel: craftCalculatorEntryViewModel)
             .tabItem {
-                Label(
-                    "Craft",
-                    systemImage: "hammer"
-                )
+                Label("Craft", systemImage: "hammer")
             }
         }
         .task {
@@ -78,9 +62,7 @@ struct MainTabView: View {
             var seenItemIDs: Set<String> = []
 
             flipVariants = variants.filter { variant in
-                seenItemIDs.insert(
-                    variant.uniqueName
-                ).inserted
+                seenItemIDs.insert(variant.uniqueName).inserted
             }
 
             print("FLIP VARIANTS:", flipVariants.count)

@@ -11,13 +11,17 @@ import SwiftUI
 struct DailyProductionBonusRowView: View {
 
     let bonuses: [String]
+    let state: ViewState
 
-    init(bonuses: [String]) {
+    init(
+        bonuses: [String],
+        state: ViewState
+    ) {
         self.bonuses = bonuses
+        self.state = state
     }
 
     var body: some View {
-
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 10) {
 
@@ -34,26 +38,78 @@ struct DailyProductionBonusRowView: View {
                     }
                 }
 
-                HStack(spacing: 10) {
+                bonusContent
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(1)
+        }
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private var bonusContent: some View {
+        switch state {
+
+        case .idle, .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 44)
+
+        case .loaded:
+            if bonuses.isEmpty {
+                infoItem
+            } else {
+                HStack(spacing: 4) {
                     ForEach(bonuses, id: \.self) { uniqueName in
                         if let bonus = DailyProductionBonusMapper.bonus(
                             for: uniqueName
                         ) {
-                            bonusItem(uniqueName: uniqueName, bonus: bonus)
+                            bonusItem(
+                                uniqueName: uniqueName,
+                                bonus: bonus
+                            )
                         }
                     }
                 }
                 .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .layoutPriority(1)
+
+        case .error:
+            infoItem
         }
-        .frame(maxWidth: .infinity)
     }
 
-    private func bonusItem(uniqueName: String, bonus: DailyProductionBonus) -> some View {
-        HStack(spacing: 2) {
+    private var infoItem: some View {
+        HStack {
+            Image(systemName: "info.circle")
+                .foregroundStyle(AppColors.secondaryTextColor)
 
+            Text("Information is currently unavailable.")
+                .font(
+                    .system(size: 13, weight: .medium, design: .serif)
+                )
+                .foregroundStyle(AppColors.secondaryTextColor)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .padding(.horizontal, 20)
+        .background {
+            Image("s")
+                .resizable()
+        }
+        .padding(.horizontal, 42)
+        .shadow(
+            color: Color.black.opacity(0.30),
+            radius: 4,
+            x: 2,
+            y: 2
+        )
+    }
+
+    private func bonusItem(
+        uniqueName: String,
+        bonus: DailyProductionBonus
+    ) -> some View {
+        HStack(spacing: 2) {
             Text(displayName(for: uniqueName))
                 .font(
                     .system(size: 14, weight: .medium, design: .serif)
@@ -71,20 +127,17 @@ struct DailyProductionBonusRowView: View {
                 .foregroundStyle(AppColors.profitColor)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity, minHeight: 40)
-        .background(
-            Color.secondary.opacity(0.08)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(
-                    AppColors.textColor.opacity(0.18),
-                    lineWidth: 1
-                )
-        )
-        .clipShape(
-            RoundedRectangle(cornerRadius: 8)
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background {
+            Image("s")
+                .resizable()
+        }
+        .shadow(
+            color: Color.black.opacity(0.30),
+            radius: 4,
+            x: 2,
+            y: 2
         )
     }
 
@@ -122,6 +175,6 @@ struct DailyProductionBonusRowView: View {
             "COMMON_TOOLS",
             "RARE_HOLYSTAFF"
         ],
+        state: .loaded
     )
-    .padding(10)
 }

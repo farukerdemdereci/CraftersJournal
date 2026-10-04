@@ -14,36 +14,25 @@ final class CraftItemDetailViewModel {
     // MARK: - Dependencies
 
     private let marketService: MarketServiceProtocol
-
-    // MARK: - Constants
-
-    private static let resourceDisplayNames: [String: String] = {
-        let items = (try? ItemListService().fetchItems()) ?? []
-
-        var displayNames: [String: String] = [:]
-
-        for item in items {
-            displayNames[item.uniqueName] =
-                item.displayName ?? item.uniqueName
-        }
-
-        return displayNames
-    }()
+    private let minimumSalePriceCalculator = MinimumSalePriceCalculator()
+    private(set) var minimumSalePricesByCity: [MinimumSalePriceCity] = []
+    private(set) var salePriceHistoryDays: Int?
+    private let markets = RegularMarkets.values
 
     // MARK: - Properties
 
     let variant: ItemVariant
 
-    var quantity = 100
+    var quantity = 1
     var useFocus = false
     var dailyProductionBonus: DailyProductionBonus = .none
 
     private(set) var result: CraftCalculationResult
 
     private(set) var isLoadingPrices = false
-    private(set) var isLoadingAssistant = false
 
     private(set) var averageSellPrice = 0
+    private(set) var minimumSalePrice = 0
     private(set) var estimatedRevenue = 0
     private(set) var estimatedProfit = 0
 
@@ -60,7 +49,7 @@ final class CraftItemDetailViewModel {
 
         let calculation = CraftCalculator.calculate(
             variant: variant,
-            quantity: 100,
+            quantity: 1,
             useFocus: false,
             dailyProductionBonus: .none
         )
@@ -103,7 +92,6 @@ final class CraftItemDetailViewModel {
         )
 
         calculateEstimatedProfit()
-
     }
 
     // MARK: - Market Data
@@ -118,8 +106,13 @@ final class CraftItemDetailViewModel {
         do {
             async let resourcePrices: Void = loadResourcePrices()
             async let itemPrices: Void = loadItemPrices()
+            async let minimumSalePrice: Void = loadMinimumSalePrice()
 
-            _ = try await (resourcePrices, itemPrices)
+            _ = try await (
+                resourcePrices,
+                itemPrices,
+                minimumSalePrice
+            )
 
             calculate()
 
@@ -132,9 +125,7 @@ final class CraftItemDetailViewModel {
 
     private func loadResourcePrices() async throws {
         let resourceIDs = result.resources.map {
-            AODBResourceIDMapper.createResourcesName(
-                $0.resourceID
-            )
+            $0.resourceID
         }
 
         guard !resourceIDs.isEmpty else {
@@ -154,6 +145,70 @@ final class CraftItemDetailViewModel {
         )
 
         calculateAverageSellPrice(prices)
+    }
+
+    private func loadMinimumSalePrice() async throws {
+        let history = try await marketService.fetchHistory(
+            for: [
+                variant.uniqueName
+            ],
+            locations: markets,
+            qualities: [
+                ItemQuality.normal.rawValue,
+                ItemQuality.good.rawValue
+            ],
+            days: 30
+        )
+
+        guard let result = minimumSalePriceCalculator.calculateWithFallback(
+            history: history,
+            locations: markets
+        ) else {
+            minimumSalePrice = 0
+            minimumSalePricesByCity = []
+            salePriceHistoryDays = nil
+            return
+        }
+
+        minimumSalePrice = result.price
+        salePriceHistoryDays = result.historyDays
+
+        let cutoffDate = Calendar.current.date(
+            byAdding: .day,
+            value: -result.historyDays,
+            to: Date()
+        )!
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+
+        let cutoffDay = formatter.string(from: cutoffDate)
+
+        let filteredHistory = history.compactMap { response -> MarketHistoryResponse? in
+
+            let filteredData = response.data.filter {
+                String($0.timestamp.prefix(10)) >= cutoffDay
+            }
+
+            guard !filteredData.isEmpty else {
+                return nil
+            }
+
+            return MarketHistoryResponse(
+                location: response.location,
+                itemID: response.itemID,
+                quality: response.quality,
+                data: filteredData
+            )
+        }
+
+        minimumSalePricesByCity = minimumSalePriceCalculator.cityPrices(
+            history: filteredHistory,
+            locations: markets,
+            quality: result.quality
+        )
     }
 
     // MARK: - Price Cache
@@ -205,17 +260,12 @@ final class CraftItemDetailViewModel {
 
     // MARK: - Resource Costs
 
-    private func buildResourceCosts(
-        resources: [CraftResourceRequirement]
-    ) -> [CraftResourceCost] {
-        resources.compactMap { resource -> CraftResourceCost? in
-            let marketResourceID =
-                AODBResourceIDMapper.createResourcesName(
-                    resource.resourceID
-                )
+    private func buildResourceCosts(resources: [CraftResourceRequirement]) -> [CraftResourceCost] {
 
-            guard let price =
-                cachedUnitPrices[marketResourceID]
+        resources.compactMap { resource -> CraftResourceCost? in
+            let marketResourceID = resource.resourceID
+
+            guard let price = cachedUnitPrices[marketResourceID]
             else {
                 return nil
             }
@@ -240,7 +290,6 @@ final class CraftItemDetailViewModel {
         }
 
         estimatedRevenue = averageSellPrice * quantity
-
         estimatedProfit = estimatedRevenue - result.totalCraftCost
     }
 
@@ -258,67 +307,5 @@ final class CraftItemDetailViewModel {
                 requiredAmount: resource.requiredAmount
             )
         }
-    }
-
-    // MARK: - Preview
-
-    convenience init(
-        previewVariant: ItemVariant
-    ) {
-        self.init(
-            variant: previewVariant
-        )
-
-        let resources = [
-            CraftResourceRequirement(
-                resourceID: "T4_METALBAR_LEVEL3",
-                displayName: "Exceptional Steel Bar",
-                baseAmount: 2000,
-                requiredAmount: 1511
-            ),
-            CraftResourceRequirement(
-                resourceID: "T4_LEATHER_LEVEL3",
-                displayName: "Exceptional Worked Leather",
-                baseAmount: 1200,
-                requiredAmount: 908
-            ),
-            CraftResourceRequirement(
-                resourceID: "T4_ARTEFACT_MAIN_SWORD_LEVEL1",
-                displayName: "Adept's Demonic Blade",
-                baseAmount: 100,
-                requiredAmount: 100
-            )
-        ]
-
-        let resourceCosts = [
-            CraftResourceCost(
-                resourceID: "T4_METALBAR_LEVEL3",
-                displayName: "Exceptional Steel Bar",
-                requiredAmount: 1511,
-                city: "Thetford",
-                unitPrice: 7356
-            ),
-            CraftResourceCost(
-                resourceID: "T4_LEATHER_LEVEL3",
-                displayName: "Exceptional Worked Leather",
-                requiredAmount: 908,
-                city: "Bridgewatch",
-                unitPrice: 7993
-            ),
-            CraftResourceCost(
-                resourceID: "T4_ARTEFACT_MAIN_SWORD_LEVEL1",
-                displayName: "Adept's Demonic Blade",
-                requiredAmount: 100,
-                city: "Lymhurst",
-                unitPrice: 6969
-            )
-        ]
-
-        result = CraftCalculationResult(
-            quantity: 100,
-            returnRate: 0.248,
-            resources: resources,
-            resourceCosts: resourceCosts
-        )
     }
 }

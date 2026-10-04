@@ -9,7 +9,11 @@ import Foundation
 
 struct OpportunityCalculator {
 
-    private let craftCostCalculator = CraftCostCalculator()
+    private let craftCostCalculator = OpportunityCraftCostCalculator()
+    private let liquidityCalculator = OpportunityLiquidityCalculator()
+    private let minimumSalePriceCalculator = MinimumSalePriceCalculator()
+
+    private let locations = RegularMarkets.values
 
     func calculate(
         variants: [ItemVariant],
@@ -20,10 +24,7 @@ struct OpportunityCalculator {
 
         var result: [CraftOpportunity] = []
 
-        let historyByItemID = Dictionary(
-            grouping: itemHistory,
-            by: \.itemID
-        )
+        let historyByItemID = Dictionary(grouping: itemHistory, by: \.itemID)
 
         for variant in variants {
 
@@ -32,72 +33,39 @@ struct OpportunityCalculator {
                 continue
             }
 
-            let variantHistory = historyByItemID[
-                variant.uniqueName
-            ] ?? []
-
-            let historyByQuality = Dictionary(
-                grouping: variantHistory,
-                by: \.quality
-            )
-
-            let goodHistory = historyByQuality[
-                ItemQuality.good.rawValue
-            ] ?? []
+            let variantHistory = historyByItemID[variant.uniqueName] ?? []
 
             guard let craftResult = craftCostCalculator.calculate(
                 for: variant, isFocusEnabled: false,
                 resourceAveragePrices: resourceAveragePrices
             ),
-            let goodSummary = MarketHistoryAnalyzer.calculateSummary(
-                history: goodHistory
+
+            let salePriceResult = minimumSalePriceCalculator.calculateWithFallback(
+                history: variantHistory,
+                locations: locations
             ) else {
                 continue
             }
 
-            let weeklySalesByQuality = createWeeklySales(
-                from: historyByQuality
+            let liquidity = liquidityCalculator.calculate(
+                variant: variant,
+                history: variantHistory,
+                locations: locations
             )
 
             let opportunity = CraftOpportunity(
                 variant: variant,
                 craftCost: craftResult.cost,
-                goodAverageSalePrice: goodSummary.averagePrice,
-                weeklySalesByQuality: weeklySalesByQuality
+                goodAverageSalePrice: salePriceResult.price,
+                resourceReturnValue: craftResult.returnValue,
+                liquidity: liquidity,
+                salePriceHistoryDays: salePriceResult.historyDays,
+                salePriceCityCount: salePriceResult.cityCount
             )
 
             result.append(opportunity)
         }
 
         return result
-    }
-
-    private func createWeeklySales(
-        from historyByQuality: [Int: [MarketHistoryResponse]]
-    ) -> [QualityWeeklySales] {
-
-        let qualities: [ItemQuality] = [
-            .normal,
-            .good,
-            .outstanding,
-            .excellent,
-            .masterpiece
-        ]
-
-        return qualities.map { quality in
-
-            let qualityHistory = historyByQuality[
-                quality.rawValue
-            ] ?? []
-
-            let totalSales = MarketHistoryAnalyzer.calculateSummary(
-                history: qualityHistory
-            )?.totalSales ?? 0
-
-            return QualityWeeklySales(
-                quality: quality,
-                amount: totalSales
-            )
-        }
     }
 }

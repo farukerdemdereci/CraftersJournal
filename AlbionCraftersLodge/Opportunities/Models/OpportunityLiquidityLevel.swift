@@ -7,8 +7,7 @@
 
 import Foundation
 
-enum LiquidityLevel {
-
+enum OpportunityLiquidityLevel {
     case unknown
     case veryLow
     case low
@@ -33,8 +32,7 @@ enum LiquidityLevel {
         }
     }
 
-    static func from(score: Double) -> LiquidityLevel {
-
+    static func from(score: Double) -> OpportunityLiquidityLevel {
         if score >= 2100 {
             return .veryHigh
         }

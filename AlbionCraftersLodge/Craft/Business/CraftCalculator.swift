@@ -8,7 +8,7 @@
 import Foundation
 
 enum CraftCalculator {
-    
+
     static func calculate(
         variant: ItemVariant,
         quantity: Int,
@@ -26,31 +26,36 @@ enum CraftCalculator {
             )
         }
 
-        let returnRate = calculateReturnRate(useFocus: useFocus, dailyProductionBonus: dailyProductionBonus)
+        let returnRate = calculateReturnRate(
+            useFocus: useFocus,
+            dailyProductionBonus: dailyProductionBonus
+        )
 
         let resources: [CraftResourceRequirement] = recipe.resources.compactMap { resource -> CraftResourceRequirement? in
 
-                guard let count = Int(resource.count) else {
-                    return nil
-                }
-
-                let baseAmount = count * quantity
-
-                let requiredAmount =
-                    calculateRequiredAmount(
-                        quantity: quantity,
-                        requiredPerCraft: count,
-                        returnRate: returnRate,
-                        canReturn: resource.maxReturnAmount != "0"
-                    )
-
-                return CraftResourceRequirement(
-                    resourceID: resource.uniqueName,
-                    displayName: resource.uniqueName,
-                    baseAmount: baseAmount,
-                    requiredAmount: requiredAmount
-                )
+            guard let count = Int(resource.count) else {
+                return nil
             }
+
+            let resourceID = resourceID(for: resource)
+
+            let baseAmount = count * quantity
+
+            let requiredAmount =
+                calculateRequiredAmount(
+                    quantity: quantity,
+                    requiredPerCraft: count,
+                    returnRate: returnRate,
+                    canReturn: resource.maxReturnAmount != "0"
+                )
+
+            return CraftResourceRequirement(
+                resourceID: resourceID,
+                displayName: resource.uniqueName,
+                baseAmount: baseAmount,
+                requiredAmount: requiredAmount
+            )
+        }
 
         return CraftCalculationResult(
             quantity: quantity,
@@ -58,6 +63,28 @@ enum CraftCalculator {
             resources: resources,
             resourceCosts: []
         )
+    }
+
+    private static func resourceID(
+        for resource: Resource
+    ) -> String {
+
+        let baseResourceID =
+            AODBResourceIDMapper.createResourcesName(
+                resource.uniqueName
+            )
+
+        guard
+            !baseResourceID.contains("@"),
+            let enchantmentLevel = Int(
+                resource.enchantmentLevel ?? "0"
+            ),
+            enchantmentLevel > 0
+        else {
+            return baseResourceID
+        }
+
+        return "\(baseResourceID)@\(enchantmentLevel)"
     }
 
     private static func calculateReturnRate(
@@ -70,7 +97,7 @@ enum CraftCalculator {
 
         return productionBonus / (100.0 + productionBonus)
     }
-    
+
     private static func calculateRequiredAmount(
         quantity: Int,
         requiredPerCraft: Int,
@@ -80,7 +107,9 @@ enum CraftCalculator {
 
         let baseAmount = quantity * requiredPerCraft
 
-        guard canReturn else { return baseAmount}
+        guard canReturn else {
+            return baseAmount
+        }
 
         var low = requiredPerCraft
         var high = baseAmount
@@ -117,15 +146,20 @@ enum CraftCalculator {
 
             let remainingCrafts = quantity - crafted
 
-            let craftCount = min(resources / requiredPerCraft, remainingCrafts)
+            let craftCount = min(
+                resources / requiredPerCraft,
+                remainingCrafts
+            )
 
             let usedResources = craftCount * requiredPerCraft
             let leftoverResources = resources - usedResources
-            let returnedResources = Int(Double(usedResources) * returnRate)
+            let returnedResources =
+                Int(Double(usedResources) * returnRate)
 
             crafted += craftCount
 
-            resources = leftoverResources + returnedResources
+            resources =
+                leftoverResources + returnedResources
         }
 
         return crafted >= quantity

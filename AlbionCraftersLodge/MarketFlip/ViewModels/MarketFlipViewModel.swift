@@ -121,3 +121,54 @@ final class MarketFlipViewModel {
         }
     }
 }
+
+#if DEBUG
+
+extension MarketFlipViewModel {
+
+    static var preview: MarketFlipViewModel {
+        let viewModel = MarketFlipViewModel()
+
+        viewModel.opportunities = [
+            MarketFlipOpportunity(
+                itemID: "T6_MAIN_SWORD",
+                displayName: "Master's Broadsword",
+                quality: .good,
+                sourceCity: "Bridgewatch",
+                sourcePrice: 18_500,
+                sourceDate: "2026-10-03T17:42:00",
+                targetCity: "Lymhurst",
+                targetPrice: 27_900,
+                targetDate: "2026-10-03T17:45:00"
+            ),
+            MarketFlipOpportunity(
+                itemID: "T7_ARMOR_CLOTH_SET1",
+                displayName: "Grandmaster's Scholar Robe",
+                quality: .normal,
+                sourceCity: "Martlock",
+                sourcePrice: 42_000,
+                sourceDate: "2026-10-03T17:35:00",
+                targetCity: "Fort Sterling",
+                targetPrice: 56_500,
+                targetDate: "2026-10-03T17:40:00"
+            ),
+            MarketFlipOpportunity(
+                itemID: "T5_SHOES_LEATHER_SET2",
+                displayName: "Expert's Hunter Shoes",
+                quality: .excellent,
+                sourceCity: "Thetford",
+                sourcePrice: 11_200,
+                sourceDate: "2026-10-03T17:30:00",
+                targetCity: "Brecilien",
+                targetPrice: 17_800,
+                targetDate: "2026-10-03T17:33:00"
+            )
+        ]
+
+        viewModel.state = .loaded
+
+        return viewModel
+    }
+}
+
+#endif

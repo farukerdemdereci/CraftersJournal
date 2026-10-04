@@ -14,7 +14,10 @@ struct CraftItemRowView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            AlbionItemImageView(uniqueName: variant.uniqueName, size: 84)
+            AlbionItemImageView(
+                uniqueName: variant.uniqueName,
+                size: 84
+            )
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(variant.displayName)
@@ -24,11 +27,15 @@ struct CraftItemRowView: View {
                     .foregroundStyle(AppColors.textColor)
                     .lineLimit(1)
 
-                Text(variant.category.capitalized)
-                    .font(
-                        .system(size: 16, weight: .regular, design: .serif)
-                    )
-                    .foregroundStyle(AppColors.secondaryTextColor)
+                Text(
+                    variant.category
+                        .replacingOccurrences(of: "_", with: " ")
+                        .capitalized
+                )
+                .font(
+                    .system(size: 16, weight: .regular, design: .serif)
+                )
+                .foregroundStyle(AppColors.secondaryTextColor)
             }
 
             Spacer()
@@ -48,5 +55,7 @@ struct CraftItemRowView: View {
 }
 
 #Preview {
-    CraftItemRowView(variant: .mock)
+    CraftItemRowView(
+        variant: .mock
+    )
 }

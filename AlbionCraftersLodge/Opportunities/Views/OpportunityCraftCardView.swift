@@ -255,7 +255,7 @@ struct OpportunityCraftCardView: View {
     // MARK: - Background
 
     private var cardBackground: some View {
-        Image("parchment_card_1")
+        Image("parchment_card_2")
             .resizable()
     }
 

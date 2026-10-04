@@ -6,3 +6,15 @@
 //
 
 import Foundation
+
+enum RegularMarkets {
+
+    static let values: [String] = [
+        "Lymhurst",
+        "Bridgewatch",
+        "Martlock",
+        "Thetford",
+        "Fort Sterling",
+        "Brecilien"
+    ]
+}

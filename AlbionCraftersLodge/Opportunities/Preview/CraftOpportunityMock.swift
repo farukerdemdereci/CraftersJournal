@@ -14,7 +14,7 @@ extension CraftOpportunity {
         craftCost: 182_400,
         goodAverageSalePrice: 236_700,
         resourceReturnValue: 40_000,
-        liquidity: LiquidityResult(
+        liquidity: OpportunityLiquidityResult(
             score: 1_580,
             level: .high,
             qualifyingCityCount: 4,

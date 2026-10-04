@@ -43,7 +43,7 @@ struct OpportunitiesView: View {
     // MARK: - Background
 
     private var background: some View {
-        Image("parchment_background_opportunities")
+        Image("opportunities")
             .resizable()
             .ignoresSafeArea()
     }
@@ -67,34 +67,43 @@ struct OpportunitiesView: View {
 
     private var infoSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            
-            if !viewModel.dailyProductionBonuses.isEmpty {
-                DailyProductionBonusRowView(bonuses: viewModel.dailyProductionBonuses)
-            }
+
+            DailyProductionBonusRowView(
+                bonuses: viewModel.dailyProductionBonuses,
+                state: viewModel.dailyProductionBonusState
+            )
 
             ParchmentDivider()
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, 16)
     }
     
     // MARK: - Content
-
+    
     @ViewBuilder
     private var contentSection: some View {
         switch viewModel.state {
 
         case .idle:
             Spacer()
-                
+
         case .loading:
-            LoadingStateView(text: "Loading opportunities...")
+            opportunitiesSection
 
         case .loaded:
-            opportunitiesSection
+            if viewModel.opportunities.isEmpty {
+                EmptyStateView(
+                    systemImage: "sparkles",
+                    title: "No Opportunities Found",
+                    message: "No profitable crafting opportunities were found."
+                )
+            } else {
+                opportunitiesSection
+            }
 
         case .error(let message):
             ErrorStateView(
-                title: "Bir Hata Oluştu",
+                title: "Something Went Wrong",
                 message: message,
                 onRetry: {
                     Task {
@@ -121,33 +130,50 @@ struct OpportunitiesView: View {
                 }
             )
             .frame(width: 44)
-            .padding(.top, 9)
+            .padding(.top, 6)
 
-            opportunityList.frame(maxWidth: .infinity)
+            opportunityList
+                .frame(maxWidth: .infinity)
         }
-        .padding(.top, 16)
         .padding(.leading, 4)
         .padding(.horizontal, 16)
+        .clipped()
+        .padding(.top, 6)
     }
 
     
     // MARK: - Opportunity List
 
+    @ViewBuilder
     private var opportunityList: some View {
-        ScrollView {
-            LazyVStack(spacing: 4) {
-                ForEach(viewModel.opportunities) { opportunity in
-                    NavigationLink {
-                        CraftItemDetailView(variant: opportunity.variant)
-                        
-                    } label: {
-                        OpportunityCraftCardView(opportunity: opportunity)
+        switch viewModel.state {
+
+        case .loading:
+            LoadingStateView(
+                text: "Loading opportunities..."
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+        default:
+            ScrollView {
+                LazyVStack(spacing: 4) {
+                    ForEach(viewModel.opportunities) { opportunity in
+                        NavigationLink {
+                            CraftItemDetailView(
+                                variant: opportunity.variant
+                            )
+
+                        } label: {
+                            OpportunityCraftCardView(
+                                opportunity: opportunity
+                            )
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
     }
 }
 

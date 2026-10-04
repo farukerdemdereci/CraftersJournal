@@ -16,7 +16,8 @@ final class OpportunitiesViewModel {
     private let opportunityCalculator: OpportunityCalculator
 
     private(set) var state: ViewState = .idle
-
+    private(set) var dailyProductionBonusState: ViewState = .idle
+    
     private(set) var variants: [ItemVariant] = []
     private(set) var opportunities: [CraftOpportunity] = []
     private(set) var dailyProductionBonuses: [String] = []
@@ -24,14 +25,7 @@ final class OpportunitiesViewModel {
     private var itemHistory: [MarketHistoryResponse] = []
     private var resourceAveragePrices: [String: Int] = [:]
 
-    let markets: [String] = [
-        "Lymhurst",
-        "Bridgewatch",
-        "Martlock",
-        "Thetford",
-        "Fort Sterling",
-        "Brecilien"
-    ]
+    let markets: [String] = RegularMarkets.values
 
     let allCategories: [String] = AllowedCategories.values.sorted()
 
@@ -50,12 +44,10 @@ final class OpportunitiesViewModel {
     func loadOpportunities() async {
         state = .loading
 
+        async let dailyProductionBonusTask: Void = loadDailyProductionBonuses()
+
         do {
             try loadItems()
-
-            dailyProductionBonuses = try await marketService.fetchDailyProductionBonuses()
-
-            print("Daily Production Bonuses:", dailyProductionBonuses)
 
             try await loadItemHistory()
             try await loadCurrentResourcePrices()
@@ -66,6 +58,8 @@ final class OpportunitiesViewModel {
         } catch {
             state = .error(error.localizedDescription)
         }
+
+        _ = await dailyProductionBonusTask
     }
 
     func toggleCategory(_ category: String) {
@@ -86,21 +80,32 @@ final class OpportunitiesViewModel {
     private func loadItems() throws {
         let items = try itemListService.fetchItems()
 
-        variants = items
-            .filter {
-                AllowedCategories.values.contains($0.category) &&
-                !$0.uniqueName.contains("_ARTEFACT_") &&
-                !$0.uniqueName.hasSuffix("_BP") &&
-                !$0.uniqueName.hasPrefix("UNIQUE_")
-            }
-            .flatMap {
-                ItemVariantMapper.createVariants($0)
-            }
-            .filter {
-                !$0.recipes.isEmpty
-            }
+        variants = ItemVariantMapper.createCraftableVariants(
+            from: items
+        )
+    }
 
-        print("Variant count: \(variants.count)")
+    private func loadDailyProductionBonuses() async {
+        dailyProductionBonusState = .loading
+
+        do {
+            dailyProductionBonuses = try await marketService.fetchDailyProductionBonuses()
+
+            dailyProductionBonusState = .loaded
+
+            print(
+                "Daily Production Bonuses:",
+                dailyProductionBonuses
+            )
+        } catch {
+            dailyProductionBonuses = []
+            dailyProductionBonusState = .error(error.localizedDescription)
+
+            print(
+                "Daily Production Bonuses could not be loaded:",
+                error.localizedDescription
+            )
+        }
     }
 
     private func loadItemHistory() async throws {
@@ -120,7 +125,7 @@ final class OpportunitiesViewModel {
     }
 
     private func loadCurrentResourcePrices() async throws {
-        let resourceIDs = OpportunityResourceMarketResolver.marketIDs(
+        let resourceIDs = ResourceMarketResolver.marketIDs(
             for: variants
         )
 
@@ -174,7 +179,7 @@ final class OpportunitiesViewModel {
             $0.profit > $1.profit
         }
     }
-    
+
     private func printSalePriceCityCoverage() {
 
         print("7D Sale Price City Coverage")
@@ -188,7 +193,7 @@ final class OpportunitiesViewModel {
 
             print("\(cityCount) Cities: \(count)")
         }
-        
+
         print("30D Sale Price City Coverage")
 
         for cityCount in 1...6 {
@@ -201,7 +206,7 @@ final class OpportunitiesViewModel {
             print("\(cityCount) Cities: \(count)")
         }
     }
-    
+
     private func printSalePriceDistribution() {
 
         let sevenDays = opportunities.filter {

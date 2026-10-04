@@ -10,7 +10,7 @@ import SwiftUI
 
 struct EstimatedCraftCostSection: View {
 
-    @Bindable var viewModel: CraftItemDetailViewModel
+    let viewModel: CraftItemDetailViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -29,39 +29,45 @@ struct EstimatedCraftCostSection: View {
                 }
             }
 
-            if viewModel.isLoadingPrices {
+            if !viewModel.isLoadingPrices {
+                if viewModel.result.resourceCosts.isEmpty {
 
-            } else if viewModel.result.resourceCosts.isEmpty {
-                Text("Market price not found.")
-                    .font(
-                        .system(size: 12, design: .serif)
-                    )
-                    .foregroundStyle(AppColors.secondaryTextColor)
-
-            } else {
-                ForEach(viewModel.result.resourceCosts) { resource in
-                    costRow(resource)
-                }
-
-                HStack {
-                    Text("Total")
+                    Text("Market price not found.")
                         .font(
-                            .system(size: 16, weight: .semibold, design: .serif)
+                            .system(size: 14, design: .serif)
+                        )
+                        .foregroundStyle(AppColors.secondaryTextColor)
+
+                } else {
+                    ForEach(viewModel.result.resourceCosts) { resource in
+                        costRow(resource)
+                    }
+
+                    HStack {
+                        Text("Total")
+                            .font(
+                                .system(size: 16, weight: .semibold, design: .serif)
+                            )
+                            .foregroundStyle(AppColors.textColor)
+
+                        Spacer()
+
+                        Text(
+                            formatNumber(viewModel.result.totalCraftCost)
+                        )
+                        .font(
+                            .system(size: 18, weight: .bold, design: .serif)
                         )
                         .foregroundStyle(AppColors.textColor)
-
-                    Spacer()
-
-                    Text(
-                        formatNumber(viewModel.result.totalCraftCost)
-                    )
-                    .font(
-                        .system(size: 18, weight: .bold, design: .serif)
-                    )
-                    .foregroundStyle(AppColors.textColor)
+                    }
                 }
             }
         }
+        .frame(
+            maxWidth: .infinity,
+            minHeight: 150,
+            alignment: .topLeading
+        )
         .padding(.horizontal, 28)
         .padding(.top, 32)
         .padding(.bottom, 32)
@@ -88,7 +94,6 @@ struct EstimatedCraftCostSection: View {
                         )
                         .foregroundStyle(AppColors.secondaryTextColor)
                 }
-
 
                 Spacer()
 
@@ -137,7 +142,8 @@ struct EstimatedCraftCostSection: View {
 
 #Preview {
     EstimatedCraftCostSection(
-        viewModel: CraftItemDetailViewModel(previewVariant: .mock
+        viewModel: CraftItemDetailViewModel(
+            previewVariant: .mock
         )
     )
     .padding()
