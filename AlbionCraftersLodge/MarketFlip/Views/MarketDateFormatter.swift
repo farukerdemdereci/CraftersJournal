@@ -6,40 +6,64 @@
 //
 
 import Foundation
+import SwiftUI
 
 enum MarketDateFormatter {
 
-    static func timeAgo(from dateString: String) -> String {
+    static func timeAgo(
+        from date: Date?
+    ) -> LocalizedStringKey {
 
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-
-        guard let date = formatter.date(from: dateString) else {
-            return "Bilinmiyor"
+        guard let date else {
+            return "Unknown"
         }
 
-        let minutes = Int(
-            Date().timeIntervalSince(date) / 60
-        )
+        let minutes =
+            max(
+                0,
+                Int(
+                    Date()
+                        .timeIntervalSince(date)
+                    / 60
+                )
+            )
+
 
         if minutes < 1 {
+
             return "Just now"
         }
 
+
         if minutes < 60 {
-            return "\(minutes) min(s) ago"
+
+            return "\(minutes) min ago"
         }
 
-        let hours = minutes / 60
+
+        let hours =
+            minutes / 60
+
 
         if hours < 24 {
-            return "\(hours) hour(s) ago"
+
+            if hours == 1 {
+                return "1 hour ago"
+            }
+
+            return "\(hours) hours ago"
         }
 
-        let days = hours / 24
 
-        return "\(days) day(s) ago"
+        let days =
+            hours / 24
+
+
+        if days == 1 {
+            return "1 day ago"
+        }
+
+
+        return "\(days) days ago"
     }
 }

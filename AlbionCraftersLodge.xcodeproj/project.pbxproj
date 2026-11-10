@@ -7,21 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		EB22CB4A3061EA0E007F56C3 /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = EB22CB493061EA0E007F56C3 /* SDWebImageSwiftUI */; };
+		EB52D73D3088F7540068C8D0 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB52D73C3088F7540068C8D0 /* AppLanguage.swift */; };
+		EB52D7413088FAA40068C8D0 /* ItemLocalizationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB52D7403088FAA40068C8D0 /* ItemLocalizationService.swift */; };
+		EB52D7433088FD0A0068C8D0 /* ItemLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB52D7423088FD0A0068C8D0 /* ItemLanguage.swift */; };
 		EB98CD9E3072821D0051EF0A /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = EB98CD9D3072821D0051EF0A /* PostgREST */; };
 		EB98CDA03072821D0051EF0A /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = EB98CD9F3072821D0051EF0A /* Supabase */; };
-		EB98CDA3307282400051EF0A /* SupabaseConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB98CDA2307282400051EF0A /* SupabaseConfig.swift */; };
-		EB98CDA5307282710051EF0A /* SupabaseMarketPrice.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB98CDA4307282710051EF0A /* SupabaseMarketPrice.swift */; };
-		EB98CDA7307282C80051EF0A /* SupabaseTestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB98CDA6307282C80051EF0A /* SupabaseTestView.swift */; };
-		EBABAB24306AF3420016E983 /* Launch Screen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = EBABAB23306AF3420016E983 /* Launch Screen.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AlbionCraftersLodge.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		EB98CDA2307282400051EF0A /* SupabaseConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseConfig.swift; sourceTree = "<group>"; };
-		EB98CDA4307282710051EF0A /* SupabaseMarketPrice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseMarketPrice.swift; sourceTree = "<group>"; };
-		EB98CDA6307282C80051EF0A /* SupabaseTestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseTestView.swift; sourceTree = "<group>"; };
-		EBABAB23306AF3420016E983 /* Launch Screen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Launch Screen.storyboard"; sourceTree = "<group>"; };
+		EB52D73C3088F7540068C8D0 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		EB52D7403088FAA40068C8D0 /* ItemLocalizationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLocalizationService.swift; sourceTree = "<group>"; };
+		EB52D7423088FD0A0068C8D0 /* ItemLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLanguage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -43,6 +40,11 @@
 			path = AlbionCraftersLodge;
 			sourceTree = "<group>";
 		};
+		EB52D7373088F3060068C8D0 /* Settings */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Settings;
+			sourceTree = "<group>";
+		};
 		EB98CD9330700FE50051EF0A /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = App;
@@ -56,7 +58,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				EB98CD9E3072821D0051EF0A /* PostgREST in Frameworks */,
-				EB22CB4A3061EA0E007F56C3 /* SDWebImageSwiftUI in Frameworks */,
 				EB98CDA03072821D0051EF0A /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -67,9 +68,11 @@
 		EB51E7F43034844F00AEAB9F = {
 			isa = PBXGroup;
 			children = (
-				EB98CDA1307282320051EF0A /* SupabaseTest */,
+				EB52D7423088FD0A0068C8D0 /* ItemLanguage.swift */,
+				EB52D7403088FAA40068C8D0 /* ItemLocalizationService.swift */,
+				EB52D73C3088F7540068C8D0 /* AppLanguage.swift */,
+				EB52D7373088F3060068C8D0 /* Settings */,
 				EB98CD9330700FE50051EF0A /* App */,
-				EBABAB23306AF3420016E983 /* Launch Screen.storyboard */,
 				EB51E7FF3034844F00AEAB9F /* AlbionCraftersLodge */,
 				EB51E7FE3034844F00AEAB9F /* Products */,
 			);
@@ -81,16 +84,6 @@
 				EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		EB98CDA1307282320051EF0A /* SupabaseTest */ = {
-			isa = PBXGroup;
-			children = (
-				EB98CDA2307282400051EF0A /* SupabaseConfig.swift */,
-				EB98CDA4307282710051EF0A /* SupabaseMarketPrice.swift */,
-				EB98CDA6307282C80051EF0A /* SupabaseTestView.swift */,
-			);
-			path = SupabaseTest;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -110,11 +103,11 @@
 			);
 			fileSystemSynchronizedGroups = (
 				EB51E7FF3034844F00AEAB9F /* AlbionCraftersLodge */,
+				EB52D7373088F3060068C8D0 /* Settings */,
 				EB98CD9330700FE50051EF0A /* App */,
 			);
 			name = AlbionCraftersLodge;
 			packageProductDependencies = (
-				EB22CB493061EA0E007F56C3 /* SDWebImageSwiftUI */,
 				EB98CD9D3072821D0051EF0A /* PostgREST */,
 				EB98CD9F3072821D0051EF0A /* Supabase */,
 			);
@@ -143,11 +136,24 @@
 			knownRegions = (
 				en,
 				Base,
+				tr,
+				es,
+				ru,
+				de,
+				fr,
+				pl,
+				"pt-BR",
+				it,
+				"zh-Hans",
+				ko,
+				ja,
+				"zh-Hant",
+				id,
+				ar,
 			);
 			mainGroup = EB51E7F43034844F00AEAB9F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				EB22CB483061EA0E007F56C3 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
 				EB98CD9C3072821D0051EF0A /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -165,7 +171,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EBABAB24306AF3420016E983 /* Launch Screen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -176,9 +181,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EB98CDA3307282400051EF0A /* SupabaseConfig.swift in Sources */,
-				EB98CDA7307282C80051EF0A /* SupabaseTestView.swift in Sources */,
-				EB98CDA5307282710051EF0A /* SupabaseMarketPrice.swift in Sources */,
+				EB52D7413088FAA40068C8D0 /* ItemLocalizationService.swift in Sources */,
+				EB52D73D3088F7540068C8D0 /* AppLanguage.swift in Sources */,
+				EB52D7433088FD0A0068C8D0 /* ItemLanguage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -238,6 +243,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -245,6 +251,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -296,12 +303,14 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -312,7 +321,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = Q6K727HY3Y;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -320,14 +329,14 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Crafter's Journal";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = farukerdemdereci.AlbionCraftersLodge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -346,7 +355,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = Q6K727HY3Y;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -354,14 +363,14 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Crafter's Journal";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = farukerdemdereci.AlbionCraftersLodge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -398,14 +407,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		EB22CB483061EA0E007F56C3 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/SDWebImage/SDWebImageSwiftUI";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 3.1.4;
-			};
-		};
 		EB98CD9C3072821D0051EF0A /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/supabase/supabase-swift";
@@ -417,11 +418,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		EB22CB493061EA0E007F56C3 /* SDWebImageSwiftUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EB22CB483061EA0E007F56C3 /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
-			productName = SDWebImageSwiftUI;
-		};
 		EB98CD9D3072821D0051EF0A /* PostgREST */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = EB98CD9C3072821D0051EF0A /* XCRemoteSwiftPackageReference "supabase-swift" */;

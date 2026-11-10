@@ -1,173 +1,539 @@
 //
-//  MarketFlipViewModel.swift
+//  SupabaseMarketFlipViewModel.swift
 //  AlbionCraftersLodge
 //
-//  Created by Faruk on 5.09.2026.
+//  Created by Faruk on 5.10.2026.
 //
 
 import Foundation
 import Observation
 
+
+@MainActor
 @Observable
 final class MarketFlipViewModel {
 
-    private let marketService: MarketServiceProtocol
+    // MARK: - Dependencies
 
-    private var prices: [MarketPrice] = []
-    private var variants: [ItemVariant] = []
+    private let server: AlbionServer
 
-    private(set) var state: ViewState = .idle
-    private(set) var opportunities: [MarketFlipOpportunity] = []
+    private let itemListService:
+        ItemListServiceProtocol
 
-    private(set) var sort: MarketFlipSort = .profit
-    private(set) var selectedSourceCities: Set<String> = []
+    private let marketFlipService:
+        SupabaseMarketFlipService
 
-    var filteredOpportunities: [MarketFlipOpportunity] {
-        guard !selectedSourceCities.isEmpty else {
+
+    // MARK: - Pagination
+
+    private let pageSize =
+        100
+
+    private var nextOffset =
+        0
+
+    private var isLoadingMore =
+        false
+
+
+    // MARK: - Local Data
+
+    private var variantsByUniqueName:
+        [String: ItemVariant] = [:]
+
+
+    // MARK: - Properties
+
+    private(set) var opportunities:
+        [MarketFlipOpportunity] = []
+
+    private(set) var selectedSourceCities:
+        Set<String> = []
+
+    private(set) var sort:
+        MarketFlipSort = .profit
+
+    private(set) var hasMore =
+        true
+
+
+    // MARK: - Computed Properties
+
+    var filteredOpportunities:
+        [MarketFlipOpportunity] {
+
+        if selectedSourceCities.isEmpty {
             return opportunities
         }
 
-        return opportunities.filter { opportunity in
+
+        return opportunities.filter {
+            opportunity in
+
             selectedSourceCities.contains(
-                opportunity.sourceCity
+                opportunity.buyCity
             )
         }
     }
 
+
+    // MARK: - State
+
+    private(set) var viewState:
+        ViewState = .idle
+
+
+    // MARK: - Init
+
     init(
-        marketService: MarketServiceProtocol = MarketService()
+        server: AlbionServer,
+
+        itemListService:
+            ItemListServiceProtocol =
+                ItemListService(),
+
+        marketFlipService:
+            SupabaseMarketFlipService =
+                SupabaseMarketFlipService()
     ) {
-        self.marketService = marketService
+
+        self.server =
+            server
+
+        self.itemListService =
+            itemListService
+
+        self.marketFlipService =
+            marketFlipService
     }
 
-    func loadOpportunities(variants: [ItemVariant]) async {
-        state = .loading
 
-        self.variants = variants
+    // MARK: - Public Methods
 
-        let itemIDs = variants.map(\.uniqueName)
+    func loadMarketFlips() async {
+
+        if case .loading =
+            viewState {
+
+            return
+        }
+
+
+        viewState =
+            .loading
+
+
+        opportunities =
+            []
+
+        variantsByUniqueName =
+            [:]
+
+        nextOffset =
+            0
+
+        hasMore =
+            true
+
+        isLoadingMore =
+            false
+
 
         do {
-            prices = try await marketService.fetchPrices(
-                for: itemIDs
-            )
 
-            calculateOpportunities()
+            // MARK: Local Metadata
 
-            state = .loaded
+            let data =
+                try itemListService
+                    .fetchData()
+
+
+            let variants =
+                ItemVariantMapper
+                    .createCraftableVariants(
+                        from:
+                            data.items
+                    )
+
+
+            for variant in variants {
+
+                variantsByUniqueName[
+                    variant.uniqueName
+                ] =
+                    variant
+            }
+
 
             print(
-                "Flip opportunity count:",
+                "MARKET FLIP LOCAL VARIANT COUNT:",
+                variants.count
+            )
+
+
+            // MARK: Backend
+
+            try await loadFirstPage()
+
+
+            viewState =
+                .loaded
+
+        } catch {
+
+            opportunities =
+                []
+
+
+            print(
+                "MARKET FLIP ERROR:",
+                error
+            )
+
+
+            viewState =
+                .error(
+                    error.localizedDescription
+                )
+        }
+    }
+
+
+    func loadMore() async {
+
+        guard
+            hasMore,
+            !isLoadingMore
+        else {
+            return
+        }
+
+
+        isLoadingMore =
+            true
+
+
+        defer {
+
+            isLoadingMore =
+                false
+        }
+
+
+        do {
+
+            let flips =
+                try await marketFlipService
+                    .fetchMarketFlips(
+                        server:
+                            server,
+
+                        sort:
+                            sort,
+
+                        limit:
+                            pageSize,
+
+                        offset:
+                            nextOffset
+                    )
+
+
+            let mapped =
+                mapOpportunities(
+                    flips
+                )
+
+
+            opportunities.append(
+                contentsOf:
+                    mapped
+            )
+
+
+            nextOffset +=
+                flips.count
+
+
+            hasMore =
+                flips.count ==
+                pageSize
+
+
+            print(
+                "MARKET FLIP NEXT PAGE BACKEND COUNT:",
+                server.rawValue,
+                flips.count
+            )
+
+            print(
+                "MARKET FLIP NEXT PAGE MAPPED COUNT:",
+                mapped.count
+            )
+
+            print(
+                "MARKET FLIP TOTAL COUNT:",
                 opportunities.count
             )
 
         } catch {
-            state = .error(
-                error.localizedDescription
+
+            print(
+                "MARKET FLIP LOAD MORE ERROR:",
+                error
             )
         }
     }
 
-    func toggleSourceCity(_ city: String) {
-        if selectedSourceCities.contains(city) {
-            selectedSourceCities.remove(city)
+
+    func toggleSourceCity(
+        _ city: String
+    ) {
+
+        if selectedSourceCities.contains(
+            city
+        ) {
+
+            selectedSourceCities.remove(
+                city
+            )
+
         } else {
-            selectedSourceCities.insert(city)
+
+            selectedSourceCities.insert(
+                city
+            )
         }
     }
 
-    func clearSourceCities() {
-        selectedSourceCities.removeAll()
-    }
 
     func toggleSort() {
-        sort = sort == .profit
-            ? .newest
-            : .profit
 
-        sortOpportunities()
-    }
-
-    func setSort(_ newSort: MarketFlipSort) {
-        sort = newSort
-        sortOpportunities()
-    }
-
-    private func calculateOpportunities() {
-        opportunities = MarketFlipCalculator.calculate(
-            prices: prices,
-            variants: variants,
-        )
-
-        sortOpportunities()
-    }
-
-    private func sortOpportunities() {
         switch sort {
 
         case .profit:
-            opportunities.sort {
-                $0.grossProfit > $1.grossProfit
-            }
 
-        case .newest:
-            opportunities.sort { first, second in
-                if first.targetDate == second.targetDate {
-                    return first.sourceDate > second.sourceDate
-                }
+            sort =
+                .recent
 
-                return first.targetDate > second.targetDate
-            }
+
+        case .recent:
+
+            sort =
+                .profit
+        }
+
+
+        Task {
+
+            await reloadForCurrentSort()
         }
     }
+
+
+    // MARK: - Loading
+
+    private func loadFirstPage()
+        async throws {
+
+        let flips =
+            try await marketFlipService
+                .fetchMarketFlips(
+                    server:
+                        server,
+
+                    sort:
+                        sort,
+
+                    limit:
+                        pageSize,
+
+                    offset:
+                        0
+                )
+
+
+        opportunities =
+            mapOpportunities(
+                flips
+            )
+
+
+        nextOffset =
+            flips.count
+
+
+        hasMore =
+            flips.count ==
+            pageSize
+
+
+        print(
+            "MARKET FLIP BACKEND COUNT:",
+            server.rawValue,
+            flips.count
+        )
+
+        print(
+            "MARKET FLIP MAPPED COUNT:",
+            opportunities.count
+        )
+    }
+
+
+    private func reloadForCurrentSort()
+        async {
+
+        guard
+            !variantsByUniqueName.isEmpty
+        else {
+
+            await loadMarketFlips()
+
+            return
+        }
+
+
+        viewState =
+            .loading
+
+        opportunities =
+            []
+
+        nextOffset =
+            0
+
+        hasMore =
+            true
+
+        isLoadingMore =
+            false
+
+
+        do {
+
+            try await loadFirstPage()
+
+
+            viewState =
+                .loaded
+
+
+            print(
+                "MARKET FLIP SORT RELOADED:",
+                server.rawValue,
+                sort
+            )
+
+        } catch {
+
+            opportunities =
+                []
+
+
+            print(
+                "MARKET FLIP SORT ERROR:",
+                error
+            )
+
+
+            viewState =
+                .error(
+                    error.localizedDescription
+                )
+        }
+    }
+
+
+    // MARK: - Mapping
+
+    private func mapOpportunities(
+        _ flips: [MarketFlip]
+    ) -> [MarketFlipOpportunity] {
+
+        var result:
+            [MarketFlipOpportunity] = []
+
+
+        for flip in flips {
+
+            guard
+                let variant =
+                    variantsByUniqueName[
+                        flip.uniqueName
+                    ]
+            else {
+
+                print(
+                    "MARKET FLIP LOCAL ITEM NOT FOUND:",
+                    flip.uniqueName
+                )
+
+                continue
+            }
+
+
+            result.append(
+                MarketFlipOpportunity(
+                    itemID:
+                        flip.uniqueName,
+
+                    displayName:
+                        variant.displayName,
+
+                    tier:
+                        variant.tier,
+
+                    enchantment:
+                        variant.enchantment,
+
+                    quality:
+                        flip.quality,
+
+                    buyCity:
+                        flip.buyCityName,
+
+                    buyPrice:
+                        flip.buyPrice,
+
+                    buyPriceDate:
+                        flip.buyPriceUpdatedAt,
+
+                    sellCity:
+                        flip.sellCityName,
+
+                    sellPrice:
+                        flip.sellPrice,
+
+                    sellPriceDate:
+                        flip.sellPriceUpdatedAt,
+
+                    profit:
+                        flip.profit,
+
+                    profitMargin:
+                        flip.profitMargin
+                )
+            )
+        }
+
+
+        return result
+    }
 }
+
 
 #if DEBUG
 
 extension MarketFlipViewModel {
 
-    static var preview: MarketFlipViewModel {
-        let viewModel = MarketFlipViewModel()
+    static var preview:
+        MarketFlipViewModel {
 
-        viewModel.opportunities = [
-            MarketFlipOpportunity(
-                itemID: "T6_MAIN_SWORD",
-                displayName: "Master's Broadsword",
-                quality: .good,
-                sourceCity: "Bridgewatch",
-                sourcePrice: 18_500,
-                sourceDate: "2026-10-03T17:42:00",
-                targetCity: "Lymhurst",
-                targetPrice: 27_900,
-                targetDate: "2026-10-03T17:45:00"
-            ),
-            MarketFlipOpportunity(
-                itemID: "T7_ARMOR_CLOTH_SET1",
-                displayName: "Grandmaster's Scholar Robe",
-                quality: .normal,
-                sourceCity: "Martlock",
-                sourcePrice: 42_000,
-                sourceDate: "2026-10-03T17:35:00",
-                targetCity: "Fort Sterling",
-                targetPrice: 56_500,
-                targetDate: "2026-10-03T17:40:00"
-            ),
-            MarketFlipOpportunity(
-                itemID: "T5_SHOES_LEATHER_SET2",
-                displayName: "Expert's Hunter Shoes",
-                quality: .excellent,
-                sourceCity: "Thetford",
-                sourcePrice: 11_200,
-                sourceDate: "2026-10-03T17:30:00",
-                targetCity: "Brecilien",
-                targetPrice: 17_800,
-                targetDate: "2026-10-03T17:33:00"
-            )
-        ]
-
-        viewModel.state = .loaded
-
-        return viewModel
+        MarketFlipViewModel(
+            server:
+                .europe
+        )
     }
 }
 

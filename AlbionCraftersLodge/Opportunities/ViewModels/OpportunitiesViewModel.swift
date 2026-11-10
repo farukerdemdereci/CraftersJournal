@@ -8,234 +8,354 @@
 import Foundation
 import Observation
 
+@MainActor
 @Observable
 final class OpportunitiesViewModel {
 
+    // MARK: - Dependencies
+
+    private let server: AlbionServer
     private let itemListService: ItemListServiceProtocol
-    private let marketService: MarketServiceProtocol
-    private let opportunityCalculator: OpportunityCalculator
+    private let opportunityRepository: OpportunityRepository
+    private let dailyProductionBonusService: DailyProductionBonusServiceProtocol
 
-    private(set) var state: ViewState = .idle
-    private(set) var dailyProductionBonusState: ViewState = .idle
-    
+
+    // MARK: - Categories
+
+    let allCategories: [String] = AllowedCategories.filterValues
+
+    private(set) var selectedCategories:
+        Set<String> = []
+
+
+    // MARK: - Data
+
     private(set) var variants: [ItemVariant] = []
-    private(set) var opportunities: [CraftOpportunity] = []
-    private(set) var dailyProductionBonuses: [String] = []
+    private(set) var dailyProductionBonuses: [DailyProductionBonus] = []
+    private var allOpportunities: [Opportunity] = []
+    private var itemUniqueNamesByID: [String: String] = [:]
+    private var variantsByUniqueName: [String: ItemVariant] = [:]
 
-    private var itemHistory: [MarketHistoryResponse] = []
-    private var resourceAveragePrices: [String: Int] = [:]
 
-    let markets: [String] = RegularMarkets.values
+    // MARK: - State
 
-    let allCategories: [String] = AllowedCategories.values.sorted()
+    private(set) var viewState: ViewState = .idle
 
-    private(set) var selectedCategories: Set<String> = []
+    private(set) var dailyProductionBonusState: ViewState = .idle
 
-    init(
-        itemListService: ItemListServiceProtocol = ItemListService(),
-        marketService: MarketServiceProtocol = MarketService(),
-        opportunityCalculator: OpportunityCalculator = OpportunityCalculator()
-    ) {
-        self.itemListService = itemListService
-        self.marketService = marketService
-        self.opportunityCalculator = opportunityCalculator
-    }
 
-    func loadOpportunities() async {
-        state = .loading
+    // MARK: - Filtered Opportunities
 
-        async let dailyProductionBonusTask: Void = loadDailyProductionBonuses()
+    var opportunities: [Opportunity] {
 
-        do {
-            try loadItems()
-
-            try await loadItemHistory()
-            try await loadCurrentResourcePrices()
-
-            calculateOpportunities()
-
-            state = .loaded
-        } catch {
-            state = .error(error.localizedDescription)
+        if selectedCategories.isEmpty {
+            return allOpportunities
         }
 
-        _ = await dailyProductionBonusTask
-    }
+        return allOpportunities.filter {
+            opportunity in
 
-    func toggleCategory(_ category: String) {
-        if selectedCategories.contains(category) {
-            selectedCategories.remove(category)
-        } else {
-            selectedCategories.insert(category)
-        }
+            guard let variant =
+                variant(
+                    for: opportunity
+                )
+            else {
 
-        calculateOpportunities()
-    }
-
-    func clearCategories() {
-        selectedCategories.removeAll()
-        calculateOpportunities()
-    }
-
-    private func loadItems() throws {
-        let items = try itemListService.fetchItems()
-
-        variants = ItemVariantMapper.createCraftableVariants(
-            from: items
-        )
-    }
-
-    private func loadDailyProductionBonuses() async {
-        dailyProductionBonusState = .loading
-
-        do {
-            dailyProductionBonuses = try await marketService.fetchDailyProductionBonuses()
-
-            dailyProductionBonusState = .loaded
-
-            print(
-                "Daily Production Bonuses:",
-                dailyProductionBonuses
-            )
-        } catch {
-            dailyProductionBonuses = []
-            dailyProductionBonusState = .error(error.localizedDescription)
-
-            print(
-                "Daily Production Bonuses could not be loaded:",
-                error.localizedDescription
-            )
-        }
-    }
-
-    private func loadItemHistory() async throws {
-        let itemIDs = variants.map(\.uniqueName)
-
-        itemHistory = try await marketService.fetchHistory(
-            for: itemIDs,
-            locations: markets,
-            qualities: [
-                ItemQuality.normal.rawValue,
-                ItemQuality.good.rawValue,
-                ItemQuality.outstanding.rawValue,
-                ItemQuality.excellent.rawValue
-            ],
-            days: 30
-        )
-    }
-
-    private func loadCurrentResourcePrices() async throws {
-        let resourceIDs = ResourceMarketResolver.marketIDs(
-            for: variants
-        )
-
-        let prices = try await marketService.fetchPrices(
-            for: resourceIDs
-        )
-
-        let validPrices = prices.filter {
-            $0.sellPriceMin > 0 &&
-            markets.contains($0.city)
-        }
-
-        let groupedPrices = Dictionary(grouping: validPrices) {
-            $0.itemID
-        }
-
-        var currentPrices: [String: Int] = [:]
-
-        for (itemID, prices) in groupedPrices {
-
-            guard let cheapestPrice = prices.min(by: {
-                $0.sellPriceMin < $1.sellPriceMin
-            }) else {
-                continue
+                return false
             }
 
-            currentPrices[itemID] = cheapestPrice.sellPriceMin
-        }
 
-        resourceAveragePrices = currentPrices
-    }
+            // Normal kategoriler
 
-    private func calculateOpportunities() {
-        opportunities = opportunityCalculator.calculate(
-            variants: variants,
-            selectedCategories: selectedCategories,
-            itemHistory: itemHistory,
-            resourceAveragePrices: resourceAveragePrices
-        )
+            if selectedCategories.contains(
+                variant.category
+            ) {
 
-        sortOpportunities()
+                return true
+            }
 
-        printSalePriceDistribution()
-        printSalePriceCityCoverage()
 
-        print("Valid opportunities: \(opportunities.count)")
-    }
+            // Tüm Tools
 
-    private func sortOpportunities() {
-        opportunities.sort {
-            $0.profit > $1.profit
-        }
-    }
+            if selectedCategories.contains(
+                "tools"
+            ),
+            AllowedCategories
+                .toolCategories
+                .contains(
+                    variant.category
+                ) {
 
-    private func printSalePriceCityCoverage() {
+                return true
+            }
 
-        print("7D Sale Price City Coverage")
 
-        for cityCount in 1...6 {
+            // Tüm Gathering Gear
 
-            let count = opportunities.filter {
-                $0.salePriceHistoryDays == 7 &&
-                $0.salePriceCityCount == cityCount
-            }.count
+            if selectedCategories.contains(
+                "gathering_gear"
+            ),
+            AllowedCategories
+                .gatheringGearCategories
+                .contains(
+                    variant.category
+                ) {
 
-            print("\(cityCount) Cities: \(count)")
-        }
+                return true
+            }
 
-        print("30D Sale Price City Coverage")
 
-        for cityCount in 1...6 {
-
-            let count = opportunities.filter {
-                $0.salePriceHistoryDays == 30 &&
-                $0.salePriceCityCount == cityCount
-            }.count
-
-            print("\(cityCount) Cities: \(count)")
+            return false
         }
     }
 
-    private func printSalePriceDistribution() {
 
-        let sevenDays = opportunities.filter {
-            $0.salePriceHistoryDays == 7
-        }.count
+    // MARK: - Init
 
-        let thirtyDays = opportunities.filter {
-            $0.salePriceHistoryDays == 30
-        }.count
+    init(
+        server: AlbionServer,
 
-        print("""
-        Sale Price Distribution
-        7 Days: \(sevenDays)
-        30 Days: \(thirtyDays)
-        """)
-    }
+        itemListService:
+            ItemListServiceProtocol =
+            ItemListService(),
 
-    convenience init(
-        previewOpportunity: CraftOpportunity
+        opportunityRepository:
+            OpportunityRepository =
+            OpportunityRepository(
+                service:
+                    SupabaseOpportunityService(),
+
+                cacheService:
+                    OpportunityCacheService()
+            ),
+
+        dailyProductionBonusService:
+            DailyProductionBonusServiceProtocol =
+            SupabaseDailyProductionBonusService()
     ) {
-        self.init()
 
-        state = .loaded
-        opportunities = [
-            previewOpportunity
-        ]
-        dailyProductionBonuses = [
-            "COMMON_TOOLS",
-            "RARE_HOLYSTAFF"
+        self.server =
+            server
+
+        self.itemListService =
+            itemListService
+
+        self.opportunityRepository =
+            opportunityRepository
+
+        self.dailyProductionBonusService =
+            dailyProductionBonusService
+    }
+
+
+    // MARK: - Load Opportunities
+
+    func loadOpportunities()
+        async {
+
+        viewState =
+            .loading
+
+
+        do {
+
+            let data =
+                try itemListService
+                    .fetchData()
+
+
+            variants =
+                ItemVariantMapper
+                    .createCraftableVariants(
+                        from:
+                            data.items
+                    )
+
+
+            variantsByUniqueName =
+                Dictionary(
+                    uniqueKeysWithValues:
+                        variants.map {
+                            variant in
+
+                            (
+                                variant.uniqueName,
+                                variant
+                            )
+                        }
+                )
+
+
+            let repositoryData =
+                try await opportunityRepository
+                    .getOpportunities(
+                        server:
+                            server
+                    )
+
+
+            // DEBUG
+
+            print(
+                "OPPORTUNITY IOS COUNT:",
+                repositoryData
+                    .opportunities
+                    .count
+            )
+
+            print(
+                "OPPORTUNITY ITEM MAP COUNT:",
+                repositoryData
+                    .itemUniqueNamesByID
+                    .count
+            )
+
+
+            allOpportunities =
+                repositoryData
+                    .opportunities
+
+
+            itemUniqueNamesByID =
+                repositoryData
+                    .itemUniqueNamesByID
+
+
+            print(
+                "OPPORTUNITY FINAL COUNT:",
+                allOpportunities.count
+            )
+
+
+            print(
+                "OPPORTUNITY ITEM MAPPING COUNT:",
+                itemUniqueNamesByID.count
+            )
+
+
+            viewState =
+                .loaded
+
+        } catch {
+
+            print(
+                "OPPORTUNITY LOAD ERROR:",
+                error
+            )
+
+
+            allOpportunities =
+                []
+
+            itemUniqueNamesByID =
+                [:]
+
+            variants =
+                []
+
+            variantsByUniqueName =
+                [:]
+
+
+            viewState =
+                .error(
+                    error.localizedDescription
+                )
+        }
+    }
+
+
+    // MARK: - Daily Production Bonus
+
+    func loadDailyProductionBonuses()
+        async {
+
+        dailyProductionBonusState =
+            .loading
+
+
+        do {
+
+            dailyProductionBonuses =
+                try await dailyProductionBonusService
+                    .fetchDailyProductionBonuses(
+                        server:
+                            server
+                    )
+
+
+            dailyProductionBonusState =
+                .loaded
+
+        } catch {
+
+            print(
+                "DAILY PRODUCTION BONUS LOAD ERROR:",
+                error
+            )
+
+
+            dailyProductionBonuses =
+                []
+
+
+            dailyProductionBonusState =
+                .error(
+                    error.localizedDescription
+                )
+        }
+    }
+
+
+    // MARK: - Category Selection
+
+    func toggleCategory(
+        _ category: String
+    ) {
+
+        if selectedCategories.contains(
+            category
+        ) {
+
+            selectedCategories.remove(
+                category
+            )
+
+        } else {
+
+            selectedCategories.insert(
+                category
+            )
+        }
+    }
+
+
+    func clearCategories() {
+
+        selectedCategories
+            .removeAll()
+    }
+
+
+    // MARK: - Variant
+
+    func variant(
+        for opportunity:
+            Opportunity
+    ) -> ItemVariant? {
+
+        guard let uniqueName =
+            itemUniqueNamesByID[
+                opportunity.id
+            ]
+        else {
+
+            return nil
+        }
+
+
+        return variantsByUniqueName[
+            uniqueName
         ]
     }
 }

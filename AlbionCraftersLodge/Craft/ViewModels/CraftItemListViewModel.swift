@@ -8,34 +8,77 @@
 import Foundation
 import Observation
 
+@MainActor
 @Observable
 final class CraftItemListViewModel {
 
-    private let itemListService: ItemListServiceProtocol
+    // MARK: - Dependencies
 
-    private(set) var variants: [ItemVariant] = []
-    private(set) var state: ViewState = .idle
+    private let itemListService:
+        ItemListServiceProtocol
+
+
+    // MARK: - Properties
+
+    private(set) var variants:
+        [ItemVariant] = []
+
+
+    // MARK: - State
+
+    private(set) var viewState:
+        ViewState = .idle
+
+
+    // MARK: - Init
 
     init(
-        itemListService: ItemListServiceProtocol = ItemListService()
+        itemListService:
+            ItemListServiceProtocol =
+            ItemListService()
     ) {
-        self.itemListService = itemListService
+
+        self.itemListService =
+            itemListService
     }
 
+
+    // MARK: - Public Methods
+
     func loadItems() {
-        state = .loading
+
+        viewState =
+            .loading
+
 
         do {
-            let items = try itemListService.fetchItems()
 
-            variants = ItemVariantMapper.createCraftableVariants(
-                from: items
-            )
+            let data =
+                try itemListService
+                    .fetchData()
 
-            state = .loaded
+
+            variants =
+                ItemVariantMapper
+                    .createCraftableVariants(
+                        from:
+                            data.items
+                    )
+
+
+            viewState =
+                .loaded
 
         } catch {
-            state = .error(error.localizedDescription)
+
+            variants =
+                []
+
+
+            viewState =
+                .error(
+                    error.localizedDescription
+                )
         }
     }
 }

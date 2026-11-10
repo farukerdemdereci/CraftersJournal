@@ -7,69 +7,142 @@
 
 import SwiftUI
 
+
+enum MainTab: Hashable {
+    case opportunities
+    case craft
+    case settings
+}
+
+
+@MainActor
 struct MainTabView: View {
 
-    @State private var craftOpportunitiesViewModel = OpportunitiesViewModel()
-    @State private var marketFlipViewModel = MarketFlipViewModel()
-    @State private var craftCalculatorEntryViewModel =
-        CraftItemListViewModel()
+    let selectedServer: AlbionServer
+    let onServerChange: (AlbionServer) -> Void
 
-    @State private var flipVariants: [ItemVariant] = []
+    @Binding
+    var selectedTab: MainTab
 
-    private let itemListService: ItemListServiceProtocol
+
+    @State
+    private var opportunitiesViewModel:
+        OpportunitiesViewModel
+
+    @State
+    private var craftItemListViewModel:
+        CraftItemListViewModel
+
 
     init(
+        selectedServer: AlbionServer,
+        selectedTab: Binding<MainTab>,
+        onServerChange: @escaping (AlbionServer) -> Void,
         itemListService: ItemListServiceProtocol = ItemListService()
     ) {
-        self.itemListService = itemListService
+
+        self.selectedServer =
+            selectedServer
+
+        self._selectedTab =
+            selectedTab
+
+        self.onServerChange =
+            onServerChange
+
+
+        _opportunitiesViewModel =
+            State(
+                initialValue:
+                    OpportunitiesViewModel(
+                        server:
+                            selectedServer,
+
+                        itemListService:
+                            itemListService
+                    )
+            )
+
+
+        _craftItemListViewModel =
+            State(
+                initialValue:
+                    CraftItemListViewModel(
+                        itemListService:
+                            itemListService
+                    )
+            )
     }
+
 
     var body: some View {
-        
-        TabView {
-            OpportunitiesView(viewModel: craftOpportunitiesViewModel)
+
+        TabView(
+            selection:
+                $selectedTab
+        ) {
+
+            OpportunitiesView(
+                viewModel:
+                    opportunitiesViewModel,
+
+                selectedServer:
+                    selectedServer,
+
+                onServerChange:
+                    onServerChange
+            )
             .tabItem {
-                Label("Fırsatlar", systemImage: "chart.line.uptrend.xyaxis")
-            }
 
-            MarketFlipView(viewModel: marketFlipViewModel, variants: flipVariants)
+                Label(
+                    "Fırsatlar",
+                    systemImage:
+                        "chart.line.uptrend.xyaxis"
+                )
+            }
+            .tag(
+                MainTab.opportunities
+            )
+
+
+            CraftItemListView(
+                viewModel:
+                    craftItemListViewModel,
+
+                selectedServer:
+                    selectedServer
+            )
             .tabItem {
-                Label("Flipping", systemImage: "arrow.left.arrow.right")
-            }
 
-            CraftItemListView(viewModel: craftCalculatorEntryViewModel)
+                Label(
+                    "Craft",
+                    systemImage:
+                        "hammer"
+                )
+            }
+            .tag(
+                MainTab.craft
+            )
+
+
+            SettingsView(
+                selectedServer:
+                    selectedServer,
+
+                onServerChange:
+                    onServerChange
+            )
             .tabItem {
-                Label("Craft", systemImage: "hammer")
+
+                Label(
+                    "Settings",
+                    systemImage:
+                        "gearshape"
+                )
             }
-        }
-        .task {
-            loadFlipItems()
-        }
-    }
-
-    private func loadFlipItems() {
-        do {
-            let items = try itemListService.fetchItems()
-
-            print("ITEM COUNT:", items.count)
-
-            let variants = items.flatMap {
-                ItemVariantMapper.createVariants($0)
-            }
-
-            print("VARIANT COUNT:", variants.count)
-
-            var seenItemIDs: Set<String> = []
-
-            flipVariants = variants.filter { variant in
-                seenItemIDs.insert(variant.uniqueName).inserted
-            }
-
-            print("FLIP VARIANTS:", flipVariants.count)
-
-        } catch {
-            print("❌ JSON ERROR:", error)
-            flipVariants = []
+            .tag(
+                MainTab.settings
+            )
         }
     }
 }

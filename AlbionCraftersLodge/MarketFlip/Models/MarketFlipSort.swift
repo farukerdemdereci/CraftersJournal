@@ -7,7 +7,17 @@
 
 import Foundation
 
-enum MarketFlipSort {
+enum MarketFlipSort: String {
     case profit
-    case newest
+    case recent
+
+    var title: String {
+        switch self {
+        case .profit:
+            return "Profit"
+
+        case .recent:
+            return "Recent"
+        }
+    }
 }

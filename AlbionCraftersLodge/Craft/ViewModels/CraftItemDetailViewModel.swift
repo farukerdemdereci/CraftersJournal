@@ -1,311 +1,792 @@
-//
-//  CraftCalculatorViewModel.swift
-//  AlbionCraftersLodge
-//
-//  Created by Faruk on 8.09.2026.
-//
-
 import Foundation
 import Observation
 
+
+@MainActor
 @Observable
 final class CraftItemDetailViewModel {
 
     // MARK: - Dependencies
 
-    private let marketService: MarketServiceProtocol
-    private let minimumSalePriceCalculator = MinimumSalePriceCalculator()
-    private(set) var minimumSalePricesByCity: [MinimumSalePriceCity] = []
-    private(set) var salePriceHistoryDays: Int?
-    private let markets = RegularMarkets.values
+    private let server:
+        AlbionServer
+
+    private let itemListService:
+        ItemListServiceProtocol
+
+    private let marketDataRepository:
+        CraftItemMarketDataRepositoryProtocol
+
+    private let opportunityCacheService:
+        OpportunityCacheService
+
+    private let itemResourceCalculator =
+        ItemResourceCalculator()
+
+
+    // MARK: - Local Data
+
+    private var resolvedRecipe:
+        ResolvedRecipe?
+
+    private var localItem:
+        Item?
+
+    private var localJournals:
+        [Journal] = []
+
+    private var marketData:
+        CraftItemMarketData?
+
+    private var saleSnapshot:
+        OpportunitySaleSnapshot?
+
 
     // MARK: - Properties
 
-    let variant: ItemVariant
+    let variant:
+        ItemVariant
 
-    var quantity = 1
-    var useFocus = false
-    var dailyProductionBonus: DailyProductionBonus = .none
 
-    private(set) var result: CraftCalculationResult
+    var quantity =
+        1 {
 
-    private(set) var isLoadingPrices = false
+        didSet {
 
-    private(set) var averageSellPrice = 0
-    private(set) var minimumSalePrice = 0
-    private(set) var estimatedRevenue = 0
-    private(set) var estimatedProfit = 0
+            recalculateLocalData()
+        }
+    }
 
-    private var cachedUnitPrices: [String: MarketPrice] = [:]
+
+    var useFocus =
+        false {
+
+        didSet {
+
+            recalculateLocalData()
+        }
+    }
+
+
+    var dailyProductionBonus:
+        CraftDailyProductionBonus =
+            .none {
+
+        didSet {
+
+            recalculateLocalData()
+        }
+    }
+
+
+    private(set) var craftDetail:
+        CraftDetail?
+
+    private(set) var journal:
+        Journal?
+
+    private(set) var journalResult:
+        JournalCalculationResult?
+
+
+    // MARK: - Computed Properties
+
+    var requiredResources:
+        [RequiredResource] {
+
+        craftDetail?
+            .requiredResources
+            .resources
+        ??
+        []
+    }
+
+
+    var resourceReturnRate:
+        Double {
+
+        craftDetail?
+            .returnRate
+        ??
+        itemResourceCalculator
+            .calculateReturnRate(
+                isFocusEnabled:
+                    useFocus,
+
+                dailyProductionBonus:
+                    dailyProductionBonus
+                        .rawValue
+            )
+    }
+
+
+    // MARK: - State
+
+    private(set) var viewState:
+        ViewState =
+            .idle
+
 
     // MARK: - Init
 
     init(
+        server: AlbionServer,
+
         variant: ItemVariant,
-        marketService: MarketServiceProtocol = MarketService()
+
+        itemListService:
+            ItemListServiceProtocol =
+                ItemListService(),
+
+        marketDataRepository:
+            CraftItemMarketDataRepositoryProtocol =
+                CraftItemMarketDataRepository.shared,
+
+        opportunityCacheService:
+            OpportunityCacheService =
+                .shared
     ) {
-        self.variant = variant
-        self.marketService = marketService
 
-        let calculation = CraftCalculator.calculate(
-            variant: variant,
-            quantity: 1,
-            useFocus: false,
-            dailyProductionBonus: .none
-        )
+        self.server =
+            server
 
-        let resources = Self.makeResources(
-            from: calculation.resources
-        )
+        self.variant =
+            variant
 
-        self.result = CraftCalculationResult(
-            quantity: calculation.quantity,
-            returnRate: calculation.returnRate,
-            resources: resources,
-            resourceCosts: []
-        )
+        self.itemListService =
+            itemListService
+
+        self.marketDataRepository =
+            marketDataRepository
+
+        self.opportunityCacheService =
+            opportunityCacheService
     }
 
-    // MARK: - Calculation
 
-    func calculate() {
-        let calculation = CraftCalculator.calculate(
-            variant: variant,
-            quantity: quantity,
-            useFocus: useFocus,
-            dailyProductionBonus: dailyProductionBonus
-        )
+    // MARK: - Public Methods
 
-        let resources = Self.makeResources(
-            from: calculation.resources
-        )
+    func calculate()
+        async {
 
-        let resourceCosts = buildResourceCosts(
-            resources: resources
-        )
+        viewState =
+            .loading
 
-        result = CraftCalculationResult(
-            quantity: calculation.quantity,
-            returnRate: calculation.returnRate,
-            resources: resources,
-            resourceCosts: resourceCosts
-        )
 
-        calculateEstimatedProfit()
+        do {
+
+            let data =
+                try itemListService
+                    .fetchData()
+
+
+            guard
+                let item =
+                    findItem(
+                        in:
+                            data.items
+                    )
+            else {
+
+                viewState =
+                    .error(
+                        "Item not found."
+                    )
+
+                return
+            }
+
+
+            guard
+                let recipe =
+                    variant
+                        .resolvedRecipe(
+                            defaultOutputAmount:
+                                item
+                                    .craftOutputAmount
+                                ??
+                                1
+                        )
+            else {
+
+                viewState =
+                    .error(
+                        "Recipe not found."
+                    )
+
+                return
+            }
+
+
+            localItem =
+                item
+
+            localJournals =
+                data.journals
+
+            resolvedRecipe =
+                recipe
+
+            marketData =
+                nil
+
+
+            saleSnapshot =
+                await opportunityCacheService
+                    .saleSnapshot(
+                        server:
+                            server,
+
+                        itemUniqueName:
+                            variant.uniqueName
+                    )
+
+
+            recalculateLocalData()
+
+
+            print(
+                "CRAFT RECIPE ITEM:",
+                variant.uniqueName
+            )
+
+
+            print(
+                "CRAFT RECIPE RESOURCE COUNT:",
+                recipe.resources.count
+            )
+
+
+            for resource in recipe.resources {
+
+                print(
+                    "CRAFT RECIPE RESOURCE:",
+                    resource.uniqueName,
+                    "COUNT:",
+                    resource.count,
+                    "RETURNABLE:",
+                    resource.isReturnable
+                )
+            }
+
+
+            await loadMarketData(
+                recipe:
+                    recipe
+            )
+
+
+            viewState =
+                .loaded
+
+        } catch {
+
+            craftDetail =
+                nil
+
+            journal =
+                nil
+
+            journalResult =
+                nil
+
+            marketData =
+                nil
+
+            saleSnapshot =
+                nil
+
+
+            viewState =
+                .error(
+                    error.localizedDescription
+                )
+        }
     }
+
 
     // MARK: - Market Data
 
-    func loadMarketData() async {
-        isLoadingPrices = true
+    private func loadMarketData(
+        recipe:
+            ResolvedRecipe
+    ) async {
 
-        defer {
-            isLoadingPrices = false
-        }
+        let resourceUniqueNames =
+            recipe.resources.map {
+                $0.uniqueName
+            }
+
 
         do {
-            async let resourcePrices: Void = loadResourcePrices()
-            async let itemPrices: Void = loadItemPrices()
-            async let minimumSalePrice: Void = loadMinimumSalePrice()
 
-            _ = try await (
-                resourcePrices,
-                itemPrices,
-                minimumSalePrice
+            let result =
+                try await marketDataRepository
+                    .fetchMarketData(
+                        server:
+                            server.rawValue,
+
+                        itemUniqueName:
+                            variant.uniqueName,
+
+                        resourceUniqueNames:
+                            resourceUniqueNames
+                    )
+
+
+            marketData =
+                result
+
+
+            print(
+                "CRAFT MARKET SERVER:",
+                server.rawValue
             )
 
-            calculate()
+
+            print(
+                "CRAFT MARKET RESOURCE PRICE COUNT:",
+                result.resourcePrices.count
+            )
+
+
+            recalculateLocalData()
 
         } catch {
-            print("Craft calculator market error:", error)
+
+            marketData =
+                nil
+
+
+            print(
+                "CRAFT MARKET DATA ERROR:",
+                server.rawValue,
+                error.localizedDescription
+            )
+
+
+            recalculateLocalData()
         }
     }
 
-    // MARK: - Price Loading
 
-    private func loadResourcePrices() async throws {
-        let resourceIDs = result.resources.map {
-            $0.resourceID
+    // MARK: - Item
+
+    private func findItem(
+        in items:
+            [Item]
+    ) -> Item? {
+
+        let baseItemID =
+            variant.uniqueName
+                .split(
+                    separator:
+                        "@"
+                )
+                .first
+                .map(
+                    String.init
+                )
+
+
+        guard
+            let baseItemID
+        else {
+
+            return nil
         }
 
-        guard !resourceIDs.isEmpty else {
+
+        return items.first {
+            item in
+
+            item.uniqueName ==
+                baseItemID
+        }
+    }
+
+
+    // MARK: - Local Calculation
+
+    private func recalculateLocalData() {
+
+        guard
+            let resolvedRecipe,
+            let localItem
+        else {
+
             return
         }
 
-        let prices = try await marketService.fetchPrices(
-            for: resourceIDs
-        )
 
-        cacheCheapestPrices(prices)
+        let returnRate =
+            itemResourceCalculator
+                .calculateReturnRate(
+                    isFocusEnabled:
+                        useFocus,
+
+                    dailyProductionBonus:
+                        dailyProductionBonus
+                            .rawValue
+                )
+
+
+        let resources =
+            itemResourceCalculator
+                .calculate(
+                    recipe:
+                        resolvedRecipe,
+
+                    craftCount:
+                        quantity,
+
+                    isFocusEnabled:
+                        useFocus,
+
+                    dailyProductionBonus:
+                        dailyProductionBonus
+                            .rawValue
+                )
+
+
+        let estimatedCraftCost =
+            createEstimatedCraftCost(
+                resources:
+                    resources
+            )
+
+
+        let estimatedSalePrice =
+            createEstimatedSalePrice()
+
+
+        craftDetail =
+            CraftDetail(
+                returnRate:
+                    returnRate,
+
+                requiredResources:
+                    RequiredResources(
+                        resources:
+                            resources
+                    ),
+
+                estimatedCraftCost:
+                    estimatedCraftCost,
+
+                estimatedSalePrice:
+                    estimatedSalePrice
+            )
+
+
+        calculateJournal(
+            item:
+                localItem,
+
+            journals:
+                localJournals
+        )
     }
 
-    private func loadItemPrices() async throws {
-        let prices = try await marketService.fetchPrices(
-            for: [variant.uniqueName]
-        )
 
-        calculateAverageSellPrice(prices)
-    }
+    // MARK: - Estimated Craft Cost
 
-    private func loadMinimumSalePrice() async throws {
-        let history = try await marketService.fetchHistory(
-            for: [
-                variant.uniqueName
-            ],
-            locations: markets,
-            qualities: [
-                ItemQuality.normal.rawValue,
-                ItemQuality.good.rawValue
-            ],
-            days: 30
-        )
+    private func createEstimatedCraftCost(
+        resources:
+            [RequiredResource]
+    ) -> EstimatedCraftCost {
 
-        guard let result = minimumSalePriceCalculator.calculateWithFallback(
-            history: history,
-            locations: markets
-        ) else {
-            minimumSalePrice = 0
-            minimumSalePricesByCity = []
-            salePriceHistoryDays = nil
-            return
-        }
+        guard
+            let marketData
+        else {
 
-        minimumSalePrice = result.price
-        salePriceHistoryDays = result.historyDays
+            return EstimatedCraftCost(
+                resources:
+                    [],
 
-        let cutoffDate = Calendar.current.date(
-            byAdding: .day,
-            value: -result.historyDays,
-            to: Date()
-        )!
-
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = Calendar(identifier: .gregorian)
-
-        let cutoffDay = formatter.string(from: cutoffDate)
-
-        let filteredHistory = history.compactMap { response -> MarketHistoryResponse? in
-
-            let filteredData = response.data.filter {
-                String($0.timestamp.prefix(10)) >= cutoffDay
-            }
-
-            guard !filteredData.isEmpty else {
-                return nil
-            }
-
-            return MarketHistoryResponse(
-                location: response.location,
-                itemID: response.itemID,
-                quality: response.quality,
-                data: filteredData
+                totalCost:
+                    nil
             )
         }
 
-        minimumSalePricesByCity = minimumSalePriceCalculator.cityPrices(
-            history: filteredHistory,
-            locations: markets,
-            quality: result.quality
+
+        var resourceCosts:
+            [CraftResourceCost] =
+                []
+
+        var totalCost =
+            0
+
+        var hasMissingPrice =
+            false
+
+
+        for resource in resources {
+
+            let unitPrice =
+                marketData
+                    .resourcePrices[
+                        resource.uniqueName
+                    ]
+                ??
+                nil
+
+
+            let city =
+                marketData
+                    .resourceCities[
+                        resource.uniqueName
+                    ]
+                ??
+                nil
+
+
+            let totalPrice:
+                Int?
+
+
+            if let unitPrice {
+
+                totalPrice =
+                    unitPrice
+                    *
+                    resource.requiredAmount
+
+
+                totalCost +=
+                    totalPrice
+                    ??
+                    0
+
+            } else {
+
+                totalPrice =
+                    nil
+
+                hasMissingPrice =
+                    true
+            }
+
+
+            resourceCosts.append(
+                CraftResourceCost(
+                    uniqueName:
+                        resource.uniqueName,
+
+                    unitPrice:
+                        unitPrice,
+
+                    totalPrice:
+                        totalPrice,
+
+                    city:
+                        city
+                )
+            )
+        }
+
+
+        return EstimatedCraftCost(
+            resources:
+                resourceCosts,
+
+            totalCost:
+                hasMissingPrice
+                    ? nil
+                    : totalCost
         )
     }
 
-    // MARK: - Price Cache
 
-    private func cacheCheapestPrices(_ prices: [MarketPrice]) {
-        cachedUnitPrices.removeAll()
+    // MARK: - Estimated Sale Price
 
-        let grouped = Dictionary(grouping: prices) {
-            $0.itemID
+    private func createEstimatedSalePrice()
+        -> EstimatedSalePrice {
+
+        guard
+            let saleSnapshot
+        else {
+
+            return EstimatedSalePrice(
+                price:
+                    nil,
+
+                city:
+                    nil,
+
+                prices:
+                    [],
+
+                historyDays:
+                    nil
+            )
         }
 
-        for (resourceID, resourcePrices) in grouped {
-            let validPrices = resourcePrices.filter {
-                $0.sellPriceMin > 0 &&
-                $0.city != "Black Market"
-            }
 
-            guard let cheapest = validPrices.min(by: {
-                    $0.sellPriceMin < $1.sellPriceMin
+        let prices =
+            saleSnapshot
+                .salePrices
+                .compactMap {
+                    price
+                    -> SaleCityPrice? in
+
+                    guard
+                        let city =
+                            cityName(
+                                for:
+                                    price.cityID
+                            )
+                    else {
+
+                        return nil
+                    }
+
+
+                    return SaleCityPrice(
+                        city:
+                            city,
+
+                        price:
+                            price.price
+                    )
                 }
-            ) else {
-                continue
-            }
 
-            cachedUnitPrices[resourceID] = cheapest
+
+        let saleCity =
+            saleSnapshot
+                .saleCityID
+                .flatMap {
+                    cityName(
+                        for:
+                            $0
+                    )
+                }
+
+
+        return EstimatedSalePrice(
+            price:
+                saleSnapshot.salePrice,
+
+            city:
+                saleCity,
+
+            prices:
+                prices,
+
+            historyDays:
+                saleSnapshot
+                    .salePriceHistoryDays
+        )
+    }
+
+
+    // MARK: - City
+
+    private func cityName(
+        for cityID: Int
+    ) -> String? {
+
+        switch cityID {
+
+        case 1:
+            return "Lymhurst"
+
+        case 2:
+            return "Bridgewatch"
+
+        case 3:
+            return "Martlock"
+
+        case 4:
+            return "Thetford"
+
+        case 5:
+            return "Fort Sterling"
+
+        case 6:
+            return "Brecilien"
+
+        default:
+            return nil
         }
     }
 
-    // MARK: - Sell Price
 
-    private func calculateAverageSellPrice(_ prices: [MarketPrice]) {
-        let validPrices = prices.filter {
-            $0.itemID == variant.uniqueName &&
-            $0.sellPriceMin > 0 &&
-            $0.city != "Black Market"
-        }
+    // MARK: - Journal
 
-        guard !validPrices.isEmpty else {
-            averageSellPrice = 0
+    private func calculateJournal(
+        item:
+            Item,
+
+        journals:
+            [Journal]
+    ) {
+
+        guard
+            let journal =
+                journals.first(
+                    where: {
+                        journal in
+
+                        journal.tier ==
+                            item.tier
+                        &&
+                        journal.validItems
+                            .contains(
+                                item.uniqueName
+                            )
+                    }
+                )
+        else {
+
+            self.journal =
+                nil
+
+            journalResult =
+                nil
+
             return
         }
 
-        let total = validPrices.reduce(0) {
-            $0 + $1.sellPriceMin
-        }
 
-        averageSellPrice = total / validPrices.count
-    }
+        self.journal =
+            journal
 
-    // MARK: - Resource Costs
 
-    private func buildResourceCosts(resources: [CraftResourceRequirement]) -> [CraftResourceCost] {
+        journalResult =
+            JournalCalculator
+                .calculate(
+                    item:
+                        item,
 
-        resources.compactMap { resource -> CraftResourceCost? in
-            let marketResourceID = resource.resourceID
+                    journal:
+                        journal,
 
-            guard let price = cachedUnitPrices[marketResourceID]
-            else {
-                return nil
-            }
+                    enchantment:
+                        variant.enchantment,
 
-            return CraftResourceCost(
-                resourceID: resource.resourceID,
-                displayName: resource.displayName,
-                requiredAmount: resource.requiredAmount,
-                city: price.city,
-                unitPrice: price.sellPriceMin
-            )
-        }
-    }
-
-    // MARK: - Profit
-
-    private func calculateEstimatedProfit() {
-        guard quantity > 0, averageSellPrice > 0 else {
-            estimatedRevenue = 0
-            estimatedProfit = 0
-            return
-        }
-
-        estimatedRevenue = averageSellPrice * quantity
-        estimatedProfit = estimatedRevenue - result.totalCraftCost
-    }
-
-    // MARK: - Resource Mapping
-
-    private static func makeResources(from resources: [CraftResourceRequirement]) -> [CraftResourceRequirement] {
-
-        resources.map { resource in
-            CraftResourceRequirement(
-                resourceID: resource.resourceID,
-                displayName: ResourceDisplayNameMapper.displayName(
-                    for: resource.resourceID
-                ),
-                baseAmount: resource.baseAmount,
-                requiredAmount: resource.requiredAmount
-            )
-        }
+                    craftCount:
+                        quantity
+                )
     }
 }
+
+
+#if DEBUG
+
+extension CraftItemDetailViewModel {
+
+    static var preview:
+        CraftItemDetailViewModel {
+
+        CraftItemDetailViewModel(
+            server:
+                .europe,
+
+            variant:
+                .preview
+        )
+    }
+}
+
+#endif

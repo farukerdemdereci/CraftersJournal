@@ -5,12 +5,16 @@
 //  Created by Faruk on 2.10.2026.
 //
 
-import Foundation
 import SwiftUI
 
 struct MarketFlipCityFilterView: View {
 
-    let viewModel: MarketFlipViewModel
+    // MARK: - Dependencies
+
+    private let viewModel: MarketFlipViewModel
+
+
+    // MARK: - Properties
 
     private let sourceCities = [
         "Lymhurst",
@@ -22,6 +26,18 @@ struct MarketFlipCityFilterView: View {
         "Caerleon"
     ]
 
+
+    // MARK: - Init
+
+    init(
+        viewModel: MarketFlipViewModel
+    ) {
+        self.viewModel = viewModel
+    }
+
+
+    // MARK: - Body
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(sourceCities, id: \.self) { city in
@@ -31,9 +47,17 @@ struct MarketFlipCityFilterView: View {
         .padding(.horizontal, 20)
     }
 
-    private func cityButton(city: String) -> some View {
-        let isSelected = viewModel.selectedSourceCities.contains(city)
-        let glowColor = CityImageResolver.glowColor(for: city)
+
+    // MARK: - Private Methods
+
+    private func cityButton(
+        city: String
+    ) -> some View {
+        let isSelected =
+            viewModel.selectedSourceCities.contains(city)
+
+        let glowColor =
+            CityImageResolver.glowColor(for: city)
 
         return Button {
             withAnimation(
@@ -42,40 +66,52 @@ struct MarketFlipCityFilterView: View {
                 viewModel.toggleSourceCity(city)
             }
         } label: {
-            Image(CityImageResolver.imageName(for: city))
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: .infinity)
-                .padding(3)
-                .aspectRatio(1, contentMode: .fit)
-                .scaleEffect(isSelected ? 0.94 : 1)
-                .offset(y: isSelected ? 1 : 0)
-                .shadow(
-                    color: isSelected
+            Image(
+                CityImageResolver.imageName(
+                    for: city
+                )
+            )
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity)
+            .padding(3)
+            .aspectRatio(1, contentMode: .fit)
+            .scaleEffect(
+                isSelected ? 0.94 : 1
+            )
+            .offset(
+                y: isSelected ? 1 : 0
+            )
+            .shadow(
+                color: isSelected
                     ? glowColor.opacity(0.90)
                     : Color.clear,
-                    radius: 4
-                )
-                .shadow(
-                    color: isSelected
+                radius: 4
+            )
+            .shadow(
+                color: isSelected
                     ? glowColor.opacity(0.75)
                     : Color.clear,
-                    radius: 8
-                )
-                .shadow(
-                    color: isSelected
+                radius: 8
+            )
+            .shadow(
+                color: isSelected
                     ? glowColor.opacity(0.50)
                     : Color.clear,
-                    radius: 12
-                )
+                radius: 12
+            )
         }
         .buttonStyle(.plain)
         .accessibilityLabel(city)
     }
 }
 
+#if DEBUG
+
 #Preview {
     MarketFlipCityFilterView(
-        viewModel: MarketFlipViewModel()
+        viewModel: .preview
     )
 }
+
+#endif

@@ -10,22 +10,52 @@ import SwiftUI
 
 struct MarketFlipCardView: View {
 
-    let opportunity: MarketFlipOpportunity
+    // MARK: - Properties
+
+    private let opportunity: MarketFlipOpportunity
+
+    @AppStorage("selectedItemLanguage")
+    private var selectedItemLanguage =
+        ItemLanguage.english.rawValue
+
+
+    // MARK: - Init
+
+    init(
+        opportunity: MarketFlipOpportunity
+    ) {
+        self.opportunity = opportunity
+    }
+
+
+    // MARK: - Body
 
     var body: some View {
-        VStack(alignment: .center, spacing: 8) {
+
+        VStack(
+            alignment: .center,
+            spacing: 8
+        ) {
+
             cardHeader
-            
+
             ParchmentDivider()
                 .padding(.horizontal, 10)
                 .padding(.bottom, 6)
-            
+
             marketRoute
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 16)
-        .padding(.top, 28)
-        .padding(.bottom, 28)
+        .frame(
+            maxWidth: .infinity
+        )
+        .padding(
+            .horizontal,
+            16
+        )
+        .padding(
+            .vertical,
+            28
+        )
         .background {
             cardBackground
         }
@@ -36,49 +66,98 @@ struct MarketFlipCardView: View {
         )
     }
 
-    // MARK: - Background
 
-    private var cardBackground: some View {
-        Image("parchment_card")
-            .resizable()
+    // MARK: - Computed Properties
+
+    private var localizedDisplayName: String {
+
+        ItemLocalizationService
+            .shared
+            .displayName(
+                uniqueName:
+                    opportunity.itemID,
+                languageCode:
+                    selectedItemLanguage,
+                fallback:
+                    opportunity.displayName
+            )
     }
 
-    // MARK: - Header
+
+    // MARK: - Views
 
     private var cardHeader: some View {
-        HStack(spacing: 6) {
-            
+
+        HStack(
+            spacing: 6
+        ) {
+
             AlbionItemImageView(
-                uniqueName: opportunity.itemID,
+                uniqueName:
+                    opportunity.itemID,
                 size: 70
             )
-            .padding(.leading)
+            .padding(
+                .leading,
+                16
+            )
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(opportunity.displayName)
-                    .font(
-                        .system(
-                            size: 14,
-                            weight: .bold,
-                            design: .serif
-                        )
-                    )
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
 
-                Text(opportunity.quality.name)
-                    .font(.caption)
-                    .foregroundStyle(
-                        AppColors.secondaryTextColor
-                    )
-            }
-            .padding(.trailing)
-            
-            VStack(alignment: .trailing, spacing: 4) {
+            VStack(
+                alignment: .leading,
+                spacing: 4
+            ) {
+
+                // Item Language
                 Text(
-                    formatProfit(
-                        opportunity.grossProfit
+                    verbatim:
+                        localizedDisplayName
+                )
+                .font(
+                    .system(
+                        size: 14,
+                        weight: .bold,
+                        design: .serif
                     )
+                )
+                .foregroundStyle(
+                    AppColors.textColor
+                )
+                .lineLimit(1)
+                .minimumScaleFactor(
+                    0.70
+                )
+
+
+                // App Language
+                Text(
+                    qualityName(
+                        opportunity.quality
+                    )
+                )
+                .font(
+                    .caption
+                )
+                .foregroundStyle(
+                    AppColors.secondaryTextColor
+                )
+            }
+
+
+            Spacer()
+
+
+            VStack(
+                alignment: .trailing,
+                spacing: 4
+            ) {
+
+                // Data
+                Text(
+                    verbatim:
+                        formatProfit(
+                            opportunity.profit
+                        )
                 )
                 .font(
                     .system(
@@ -91,94 +170,161 @@ struct MarketFlipCardView: View {
                     AppColors.profitColor
                 )
 
+
+                // Data
                 Text(
-                    String(
-                        format: "%.1f%%",
-                        opportunity.profitMargin
-                    )
+                    verbatim:
+                        String(
+                            format: "%.1f%%",
+                            opportunity.profitMargin
+                        )
                 )
-                .font(.caption)
+                .font(
+                    .caption
+                )
                 .foregroundStyle(
                     AppColors.secondaryTextColor
                 )
             }
-            .padding(.trailing)
+            .padding(
+                .trailing,
+                16
+            )
         }
     }
 
-    // MARK: - Market Route
 
     private var marketRoute: some View {
-        HStack(alignment: .center, spacing: 4) {
-            marketSide(
-                title: "BUY FROM SELL ORDER",
-                city: opportunity.sourceCity,
-                price: opportunity.sourcePrice,
-                date: opportunity.sourceDate,
-                alignment: .leading
-            )
-            .padding(.leading)
 
-            Image(systemName: "arrow.right")
-                .font(
-                    .system(
-                        size: 19,
-                        weight: .medium
-                    )
-                )
-                .foregroundStyle(
-                    AppColors.secondaryTextColor.opacity(0.72)
-                )
-                .frame(width: 18)
+        HStack(
+            alignment: .center,
+            spacing: 4
+        ) {
 
             marketSide(
-                title: "SELL TO BUY ORDER",
-                city: opportunity.targetCity,
-                price: opportunity.targetPrice,
-                date: opportunity.targetDate,
-                alignment: .trailing
+                title:
+                    "BUY FROM SELL ORDER",
+                city:
+                    opportunity.buyCity,
+                price:
+                    opportunity.buyPrice,
+                date:
+                    opportunity.buyPriceDate,
+                alignment:
+                    .leading
             )
-            .padding(.trailing)
+            .padding(
+                .leading
+            )
+
+
+            Image(
+                systemName:
+                    "arrow.right"
+            )
+            .font(
+                .system(
+                    size: 19,
+                    weight: .medium
+                )
+            )
+            .foregroundStyle(
+                AppColors
+                    .secondaryTextColor
+                    .opacity(0.72)
+            )
+            .frame(
+                width: 18
+            )
+
+
+            marketSide(
+                title:
+                    "SELL TO BUY ORDER",
+                city:
+                    opportunity.sellCity,
+                price:
+                    opportunity.sellPrice,
+                date:
+                    opportunity.sellPriceDate,
+                alignment:
+                    .trailing
+            )
+            .padding(
+                .trailing
+            )
         }
     }
 
+
+    private var cardBackground: some View {
+
+        Image(
+            "parchment_card"
+        )
+        .resizable()
+    }
+
+
+    // MARK: - Private Methods
+
     private func marketSide(
-        title: String,
+        title: LocalizedStringKey,
         city: String,
         price: Int,
-        date: String,
+        date: Date?,
         alignment: HorizontalAlignment
     ) -> some View {
 
-        VStack(alignment: alignment, spacing: 8) {
-            Text(title)
-                .font(
-                    .system(
-                        size: 10,
-                        weight: .bold,
-                        design: .serif
-                    )
-                )
-                .foregroundStyle(
-                    AppColors.secondaryTextColor
-                )
-                .lineLimit(1)
-                .frame(
-                    maxWidth: .infinity,
-                    alignment: alignment == .leading
-                    ? .leading
-                    : .center
-                )
+        VStack(
+            alignment: alignment,
+            spacing: 8
+        ) {
 
-            HStack(spacing: 6) {
+            // App Language
+            Text(
+                title
+            )
+            .font(
+                .system(
+                    size: 10,
+                    weight: .bold,
+                    design: .serif
+                )
+            )
+            .foregroundStyle(
+                AppColors.secondaryTextColor
+            )
+            .lineLimit(1)
+            .minimumScaleFactor(
+                0.70
+            )
+            .frame(
+                maxWidth: .infinity,
+                alignment:
+                    alignment == .leading
+                        ? .leading
+                        : .trailing
+            )
+
+
+            HStack(
+                spacing: 6
+            ) {
+
                 if alignment == .trailing {
-                    Spacer(minLength: 0)
+
+                    Spacer(
+                        minLength: 0
+                    )
                 }
 
+
                 Image(
-                    CityImageResolver.imageName(
-                        for: city
-                    )
+                    CityImageResolver
+                        .imageName(
+                            for: city
+                        )
                 )
                 .resizable()
                 .scaledToFit()
@@ -187,80 +333,168 @@ struct MarketFlipCardView: View {
                     height: 44
                 )
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(city)
-                        .font(
-                            .system(
-                                size: 12,
-                                weight: .bold,
-                                design: .serif
-                            )
-                        )
-                        .lineLimit(1)
 
-                    HStack(spacing: 6) {
-                        Image("silver")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(
-                                width: 14,
-                                height: 14
-                            )
+                VStack(
+                    alignment: .leading,
+                    spacing: 4
+                ) {
+
+                    // Backend data
+                    Text(
+                        verbatim:
+                            city
+                    )
+                    .font(
+                        .system(
+                            size: 12,
+                            weight: .bold,
+                            design: .serif
+                        )
+                    )
+                    .foregroundStyle(
+                        AppColors.textColor
+                    )
+                    .lineLimit(1)
+
+
+                    HStack(
+                        spacing: 4
+                    ) {
+
+                        Image(
+                            "silver"
+                        )
+                        .resizable()
+                        .scaledToFit()
+                        .frame(
+                            width: 13,
+                            height: 13
+                        )
+
 
                         Text(
-                            formatNumber(price)
+                            verbatim:
+                                formatNumber(
+                                    price
+                                )
                         )
                         .font(
                             .system(
-                                size: 12,
-                                weight: .semibold,
+                                size: 15,
+                                weight: .medium,
                                 design: .serif
                             )
+                        )
+                        .monospacedDigit()
+                        .foregroundStyle(
+                            AppColors.secondaryTextColor
+                        )
+                        .lineLimit(1)
+                        .minimumScaleFactor(
+                            0.85
                         )
                     }
 
+
+                    // App Language
                     Label(
-                        MarketDateFormatter.timeAgo(
-                            from: date
-                        ),
-                        systemImage: "clock"
+                        MarketDateFormatter
+                            .timeAgo(
+                                from: date
+                            ),
+                        systemImage:
+                            "clock"
                     )
-                    .font(.caption2)
+                    .font(
+                        .caption2
+                    )
                     .foregroundStyle(
                         AppColors.secondaryTextColor
                     )
                 }
 
+
                 if alignment == .leading {
-                    Spacer(minLength: 1)
+
+                    Spacer(
+                        minLength: 1
+                    )
                 }
             }
         }
         .frame(
             maxWidth: .infinity,
-            alignment: alignment == .leading
-            ? .leading
-            : .trailing
+            alignment:
+                alignment == .leading
+                    ? .leading
+                    : .trailing
         )
     }
 
-    // MARK: - Presentation
 
-    private func formatProfit(_ value: Int) -> String {
-        let sign = value >= 0 ? "+" : ""
+    private func qualityName(
+        _ quality: Int
+    ) -> LocalizedStringKey {
 
-        return "\(sign)\(formatNumber(value))"
+        switch quality {
+
+        case 1:
+            return "Normal"
+
+        case 2:
+            return "Good"
+
+        case 3:
+            return "Outstanding"
+
+        case 4:
+            return "Excellent"
+
+        case 5:
+            return "Masterpiece"
+
+        default:
+            return "Unknown"
+        }
     }
 
-    private func formatNumber(_ value: Int) -> String {
+
+    private func formatProfit(
+        _ value: Int
+    ) -> String {
+
+        let sign =
+            value >= 0
+                ? "+"
+                : ""
+
+        return
+            "\(sign)\(formatNumber(value))"
+    }
+
+
+    private func formatNumber(
+        _ value: Int
+    ) -> String {
+
         value.formatted(
-            .number.grouping(.automatic)
+            .number
+                .grouping(
+                    .automatic
+                )
         )
     }
 }
+
+
+#if DEBUG
 
 #Preview {
+
     MarketFlipCardView(
-        opportunity: .mock
+        opportunity:
+            .preview
     )
 }
+
+#endif

@@ -11,30 +11,23 @@ struct MarketFlipOpportunity: Identifiable {
 
     let itemID: String
     let displayName: String
-    
-    let quality: ItemQuality
 
-    let sourceCity: String
-    let sourcePrice: Int
-    let sourceDate: String
+    let tier: Int
+    let enchantment: Int
+    let quality: Int
 
-    let targetCity: String
-    let targetPrice: Int
-    let targetDate: String
+    let buyCity: String
+    let buyPrice: Int
+    let buyPriceDate: Date?
+
+    let sellCity: String
+    let sellPrice: Int
+    let sellPriceDate: Date?
+
+    let profit: Int
+    let profitMargin: Double
 
     var id: String {
-        "\(itemID)-\(quality.rawValue)-\(sourceCity)-\(targetCity)"
-    }
-
-    var grossProfit: Int {
-        targetPrice - sourcePrice
-    }
-
-    var profitMargin: Double {
-        guard sourcePrice > 0 else {
-            return 0
-        }
-
-        return Double(grossProfit) / Double(sourcePrice) * 100
+        "\(itemID)_\(quality)_\(buyCity)_\(sellCity)"
     }
 }

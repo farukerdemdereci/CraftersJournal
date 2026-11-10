@@ -17,7 +17,10 @@ struct OpportunityCategorySectionView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .center, spacing: 2) {
+            VStack(
+                alignment: .center,
+                spacing: 2
+            ) {
 
                 Button {
                     onClear()
@@ -31,21 +34,30 @@ struct OpportunityCategorySectionView: View {
                                 : AppColors.textColor,
                                 lineWidth: 1.7
                             )
-                            .frame(width: 37, height: 37)
-
+                            .frame(
+                                width: 37,
+                                height: 37
+                            )
                             .shadow(
-                                color: selectedCategories.isEmpty
-                                ? Color.white.opacity(0.70)
-                                : Color.clear,
+                                color:
+                                    selectedCategories.isEmpty
+                                    ? Color.white.opacity(0.70)
+                                    : Color.clear,
                                 radius: 2
                             )
 
-
                         Image(systemName: "square.grid.2x2")
-                            .font(.system(size: 24))
-                            .foregroundStyle(AppColors.textColor)
+                            .font(
+                                .system(size: 24)
+                            )
+                            .foregroundStyle(
+                                AppColors.textColor
+                            )
                     }
-                    .frame(width: 44, height: 44)
+                    .frame(
+                        width: 44,
+                        height: 44
+                    )
                     .scaleEffect(
                         selectedCategories.isEmpty
                         ? 0.94
@@ -59,7 +71,10 @@ struct OpportunityCategorySectionView: View {
                 .buttonStyle(.plain)
 
 
-                ForEach(categories, id: \.self) { category in
+                ForEach(
+                    categories,
+                    id: \.self
+                ) { category in
 
                     Button {
                         onSelect(category)
@@ -71,12 +86,21 @@ struct OpportunityCategorySectionView: View {
                             }
 
                             Image(
-                                OpportunityCategoryImageResolver.imageName(for: category)
+                                OpportunityCategoryImageResolver
+                                    .imageName(
+                                        for: category
+                                    )
                             )
                             .resizable()
-                            .frame(width: 44, height: 44)
+                            .frame(
+                                width: 44,
+                                height: 44
+                            )
                         }
-                        .frame(width: 44, height: 44)
+                        .frame(
+                            width: 44,
+                            height: 44
+                        )
                         .scaleEffect(
                             selectedCategories.contains(category)
                             ? 0.94
@@ -84,7 +108,8 @@ struct OpportunityCategorySectionView: View {
                         )
                         .animation(
                             .easeInOut(duration: 0.15),
-                            value: selectedCategories.contains(category)
+                            value:
+                                selectedCategories.contains(category)
                         )
                     }
                     .buttonStyle(.plain)
@@ -96,15 +121,22 @@ struct OpportunityCategorySectionView: View {
         .scrollIndicators(.hidden)
     }
 
+
+    // MARK: - Selection
+
     private var selectionGlow: some View {
         Rectangle()
             .fill(
-                Color.white.opacity(0.70)
+                Color.white.opacity(0.80)
             )
-            .frame(width: 40, height: 40)
+            .frame(
+                width: 40,
+                height: 40
+            )
             .blur(radius: 2)
     }
 }
+
 
 #Preview {
     OpportunityCategorySectionView(

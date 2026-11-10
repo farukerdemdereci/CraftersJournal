@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum ItemQuality: Int, CaseIterable {
+enum ItemQuality: Int, CaseIterable, Decodable {
 
     case normal = 1
     case good = 2
@@ -28,9 +28,5 @@ enum ItemQuality: Int, CaseIterable {
         case .masterpiece:
             return "Masterpiece"
         }
-    }
-
-    static func name(for value: Int) -> String {
-        ItemQuality(rawValue: value)?.name ?? "Unknown"
     }
 }

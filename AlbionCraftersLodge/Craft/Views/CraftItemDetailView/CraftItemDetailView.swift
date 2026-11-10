@@ -5,155 +5,377 @@
 //  Created by Faruk on 8.09.2026.
 //
 
+import Foundation
 import SwiftUI
 
 struct CraftItemDetailView: View {
 
-    @State private var viewModel: CraftItemDetailViewModel
+    // MARK: - State
 
-    init(variant: ItemVariant) {
-        _viewModel = State(
-            initialValue: CraftItemDetailViewModel(
-                variant: variant
+    @State
+    private var viewModel:
+        CraftItemDetailViewModel
+
+    @AppStorage("selectedItemLanguage")
+    private var selectedItemLanguage =
+        ItemLanguage.english.rawValue
+
+
+    // MARK: - Init
+
+    init(
+        viewModel:
+            CraftItemDetailViewModel
+    ) {
+
+        _viewModel =
+            State(
+                initialValue:
+                    viewModel
             )
-        )
     }
+
+
+    // MARK: - Body
 
     var body: some View {
-        ZStack {
-            background
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 1) {
-                    itemHeader
+        GeometryReader { _ in
 
-                    sectionDivider
+            ZStack {
 
-                    CraftSettingsSection(viewModel: viewModel)
+                background
 
-                    sectionDivider
+                VStack(
+                    spacing: 0
+                ) {
 
-                    RequiredResourcesSection(viewModel: viewModel)
+                    ScrollView {
 
-                    sectionDivider
+                        VStack(
+                            alignment:
+                                .leading,
+                            spacing: 1
+                        ) {
 
-                    EstimatedCraftCostSection(viewModel: viewModel)
+                            itemHeader
 
-                    sectionDivider
+                            sectionDivider
 
-                    EstimatedSalePriceSection(viewModel: viewModel)
-
-                    if let easterEggType {
-                        sectionDivider
-
-                        NavigationLink {
-                            CraftEasterEggView(
-                                type: easterEggType
+                            CraftSettingsSection(
+                                viewModel:
+                                    viewModel
                             )
-                        } label: {
-                            Text("???")
-                                .font(
-                                    .system(
-                                        size: 18,
-                                        weight: .bold,
-                                        design: .serif
-                                    )
+
+                            sectionDivider
+
+                            RequiredResourcesSection(
+                                viewModel:
+                                    viewModel
+                            )
+
+                            sectionDivider
+
+                            EstimatedCraftCostSection(
+                                viewModel:
+                                    viewModel
+                            )
+
+                            sectionDivider
+
+                            EstimatedSalePriceSection(
+                                viewModel:
+                                    viewModel
+                            )
+
+                            if let easterEggType {
+
+                                sectionDivider
+
+                                easterEggButton(
+                                    type:
+                                        easterEggType
                                 )
-                                .foregroundStyle(AppColors.textColor)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 64)
-                                .background {
-                                    Image("s")
-                                        .resizable()
-                                }
-                                .shadow(
-                                    color: Color.black.opacity(0.30),
-                                    radius: 4,
-                                    x: 2,
-                                    y: 2
-                                )
+                            }
                         }
-                        .buttonStyle(.plain)
+                        .padding(
+                            .horizontal,
+                            12
+                        )
+                        .padding(
+                            .vertical,
+                            10
+                        )
                     }
+                    .frame(
+                        maxWidth:
+                            .infinity,
+                        maxHeight:
+                            .infinity,
+                        alignment:
+                            .top
+                    )
+                    .scrollDismissesKeyboard(
+                        .interactively
+                    )
+                    .scrollIndicators(
+                        .hidden
+                    )
+                    .clipped()
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
+                .frame(
+                    maxWidth:
+                        .infinity,
+                    maxHeight:
+                        .infinity
+                )
             }
-            .scrollDismissesKeyboard(.interactively)
         }
-        .navigationTitle("Craft Calculator")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(
+            "Craft Calculator"
+        )
+        .navigationBarTitleDisplayMode(
+            .inline
+        )
         .task {
-            await viewModel.loadMarketData()
+
+            if case .idle =
+                viewModel.viewState {
+
+                await viewModel
+                    .calculate()
+            }
         }
     }
 
-    // MARK: - Easter Egg
 
-    private var easterEggType: CraftEasterEggType? {
-        CraftEasterEggType.resolve(
-            variant: viewModel.variant,
-            quantity: viewModel.quantity
+    // MARK: - Computed Properties
+
+    private var easterEggType:
+        CraftEasterEggType? {
+
+        CraftEasterEggType
+            .resolve(
+                variant:
+                    viewModel.variant,
+                quantity:
+                    viewModel.quantity
+            )
+    }
+
+
+    private var localizedDisplayName:
+        String {
+
+        ItemLocalizationService
+            .shared
+            .displayName(
+                uniqueName:
+                    viewModel
+                        .variant
+                        .uniqueName,
+                languageCode:
+                    selectedItemLanguage,
+                fallback:
+                    viewModel
+                        .variant
+                        .displayName
+            )
+    }
+
+
+    private var categoryTitleKey:
+        LocalizedStringKey {
+
+        let category =
+            viewModel
+                .variant
+                .category
+                .replacingOccurrences(
+                    of: "_",
+                    with: " "
+                )
+                .capitalized
+
+        return LocalizedStringKey(
+            category
         )
     }
 
-    // MARK: - Header
 
-    private var itemHeader: some View {
-        HStack(spacing: 12) {
+    // MARK: - Views
+
+    private var itemHeader:
+        some View {
+
+        HStack(
+            spacing: 12
+        ) {
+
             AlbionItemImageView(
-                uniqueName: viewModel.variant.uniqueName,
+                uniqueName:
+                    viewModel
+                        .variant
+                        .uniqueName,
                 size: 92
             )
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text(viewModel.variant.displayName)
-                    .font(
-                        .system(size: 20, weight: .bold, design: .serif)
-                    )
-                    .foregroundStyle(AppColors.textColor)
 
+            VStack(
+                alignment:
+                    .leading,
+                spacing: 6
+            ) {
+
+                // Item Language
+                Text(
+                    verbatim:
+                        localizedDisplayName
+                )
+                .font(
+                    .system(
+                        size: 20,
+                        weight: .bold,
+                        design: .serif
+                    )
+                )
+                .foregroundStyle(
+                    AppColors.textColor
+                )
+
+
+                // App Language
                 Text(
                     "Tier \(viewModel.variant.tier) • Enchantment \(viewModel.variant.enchantment)"
                 )
                 .font(
-                    .system(size: 16, design: .serif)
+                    .system(
+                        size: 16,
+                        design: .serif
+                    )
                 )
-                .foregroundStyle(AppColors.secondaryTextColor)
+                .foregroundStyle(
+                    AppColors.secondaryTextColor
+                )
 
+
+                // App Language
                 Text(
-                    viewModel.variant.category
-                        .replacingOccurrences(of: "_", with: " ")
-                        .capitalized
+                    categoryTitleKey
                 )
                 .font(
-                    .system(size: 16, design: .serif)
+                    .system(
+                        size: 16,
+                        design: .serif
+                    )
                 )
-                .foregroundStyle(AppColors.secondaryTextColor)
+                .foregroundStyle(
+                    AppColors.secondaryTextColor
+                )
             }
         }
-        .padding(.horizontal, 12)
+        .padding(
+            .horizontal,
+            12
+        )
     }
 
-    private var sectionDivider: some View {
+
+    private var sectionDivider:
+        some View {
+
         ParchmentDivider()
-            .padding(.horizontal)
-            .padding(.vertical, 4)
+            .padding(
+                .horizontal
+            )
+            .padding(
+                .vertical,
+                4
+            )
     }
 
-    // MARK: - Background
 
-    private var background: some View {
-        Image("parchment_craft_item_detail_background")
-            .resizable()
-            .ignoresSafeArea()
+    private var background:
+        some View {
+
+        Image(
+            "craft_detail"
+        )
+        .resizable()
+        .ignoresSafeArea()
     }
-}
 
-#Preview {
-    NavigationStack {
-        CraftItemDetailView(
-            variant: .mock
+
+    // MARK: - Private Methods
+
+    private func easterEggButton(
+        type:
+            CraftEasterEggType
+    ) -> some View {
+
+        NavigationLink {
+
+            CraftEasterEggView(
+                type: type
+            )
+
+        } label: {
+
+            Text(
+                verbatim: "???"
+            )
+            .font(
+                .system(
+                    size: 18,
+                    weight: .bold,
+                    design: .serif
+                )
+            )
+            .foregroundStyle(
+                AppColors.textColor
+            )
+            .frame(
+                maxWidth:
+                    .infinity
+            )
+            .frame(
+                height: 64
+            )
+            .background {
+
+                Image(
+                    "daily_bonus_parchment_card"
+                )
+                .resizable()
+            }
+            .shadow(
+                color:
+                    Color.black.opacity(
+                        0.30
+                    ),
+                radius: 4,
+                x: 2,
+                y: 2
+            )
+        }
+        .buttonStyle(
+            .plain
         )
     }
 }
+
+
+#if DEBUG
+
+#Preview {
+
+    NavigationStack {
+
+        CraftItemDetailView(
+            viewModel:
+                .preview
+        )
+    }
+}
+
+#endif

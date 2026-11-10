@@ -6,17 +6,16 @@
 //
 
 import SwiftUI
-import SDWebImageSwiftUI
 
 struct LoadingStateView: View {
+
     let text: String
 
     var body: some View {
         VStack(spacing: 12) {
-            AnimatedImage(name: "mammoth_loading.gif")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 80)
+            ProgressView()
+                .controlSize(.large)
+                .tint(AppColors.secondaryTextColor)
 
             Text(text)
                 .font(

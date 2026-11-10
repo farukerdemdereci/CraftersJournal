@@ -2,87 +2,145 @@
 //  MarketFlipCalculator.swift
 //  AlbionCraftersLodge
 //
-//  Created by Faruk on 5.09.2026.
+//  Created by Faruk on 16.10.2026.
 //
 
 import Foundation
 
-enum MarketFlipCalculator {
+struct MarketFlipCalculator {
 
-    static func calculate(prices: [MarketPrice], variants: [ItemVariant]) -> [MarketFlipOpportunity] {
+    func calculate(
+        variants: [ItemVariant],
+        marketPrices: [MarketPriceLastKnown]
+    ) -> [MarketFlipOpportunity] {
 
-        var opportunities: [MarketFlipOpportunity] = []
-
-        let displayNamesByItemID = Dictionary(
-            uniqueKeysWithValues: variants.map {
-                ($0.uniqueName, $0.displayName)
+        let variantsByID = Dictionary(
+            uniqueKeysWithValues: variants.map { variant in
+                (
+                    variant.uniqueName,
+                    variant
+                )
             }
         )
 
-        let groupedByItem = Dictionary(grouping: prices) { price in
-            "\(price.itemID)-\(price.quality)"
+        let groupedPrices = Dictionary(
+            grouping: marketPrices
+        ) { marketPrice in
+            MarketFlipKey(
+                itemID: marketPrice.itemID,
+                quality: marketPrice.quality
+            )
         }
 
-        for group in groupedByItem.values {
+        var opportunities: [MarketFlipOpportunity] = []
 
-            for sourcePrice in group {
+        for (key, prices) in groupedPrices {
 
-                guard
-                    sourcePrice.sellPriceMin > 0,
-                    sourcePrice.city != "Black Market",
-                    let quality = ItemQuality(
-                        rawValue: sourcePrice.quality
-                    )
-                else {
+            guard let variant = variantsByID[
+                key.itemID
+            ] else {
+                continue
+            }
+
+            guard let opportunity = calculateOpportunity(
+                variant: variant,
+                quality: key.quality,
+                prices: prices
+            ) else {
+                continue
+            }
+
+            opportunities.append(
+                opportunity
+            )
+        }
+
+        return opportunities
+    }
+
+
+    // MARK: - Opportunity
+
+    private func calculateOpportunity(
+        variant: ItemVariant,
+        quality: Int,
+        prices: [MarketPriceLastKnown]
+    ) -> MarketFlipOpportunity? {
+
+        let buyPrices = prices.filter { marketPrice in
+            marketPrice.sellPriceMin > 0
+        }
+
+        let sellPrices = prices.filter { marketPrice in
+            marketPrice.buyPriceMax > 0
+        }
+
+        guard
+            !buyPrices.isEmpty,
+            !sellPrices.isEmpty
+        else {
+            return nil
+        }
+
+        var bestBuyPrice: MarketPriceLastKnown?
+        var bestSellPrice: MarketPriceLastKnown?
+        var bestProfit = 0
+
+        for buyPrice in buyPrices {
+
+            for sellPrice in sellPrices {
+
+                guard buyPrice.city != sellPrice.city else {
                     continue
                 }
 
-                for targetPrice in group {
+                let profit =
+                    sellPrice.buyPriceMax
+                    - buyPrice.sellPriceMin
 
-                    guard sourcePrice.city != targetPrice.city else {
-                        continue
-                    }
-
-                    guard let target = targetInfo(from: targetPrice) else {
-                        continue
-                    }
-
-                    let profit = target.value - sourcePrice.sellPriceMin
-
-                    guard profit > 0 else {
-                        continue
-                    }
-
-                    let displayName = displayNamesByItemID[sourcePrice.itemID] ?? sourcePrice.itemID
-
-                    let opportunity = MarketFlipOpportunity(
-                        itemID: sourcePrice.itemID,
-                        displayName: displayName,
-                        quality: quality,
-                        sourceCity: sourcePrice.city,
-                        sourcePrice: sourcePrice.sellPriceMin,
-                        sourceDate: sourcePrice.sellPriceMinDate,
-                        targetCity: targetPrice.city,
-                        targetPrice: target.value,
-                        targetDate: target.date
-                    )
-
-                    opportunities.append(opportunity)
+                if profit > bestProfit {
+                    bestProfit = profit
+                    bestBuyPrice = buyPrice
+                    bestSellPrice = sellPrice
                 }
             }
         }
 
-        return opportunities.sorted {
-            $0.grossProfit > $1.grossProfit
-        }
-    }
-
-    private static func targetInfo(from price: MarketPrice) -> (value: Int, date: String)? {
-
-        guard price.buyPriceMax > 0 else {
+        guard
+            let bestBuyPrice,
+            let bestSellPrice,
+            bestProfit > 0
+        else {
             return nil
         }
 
-        return (value: price.buyPriceMax, date: price.buyPriceMaxDate)
+        let profitMargin =
+            Double(bestProfit)
+            / Double(bestBuyPrice.sellPriceMin)
+            * 100
+
+        return MarketFlipOpportunity(
+            itemID: variant.uniqueName,
+            displayName: variant.displayName,
+            tier: variant.tier,
+            enchantment: variant.enchantment,
+            quality: quality,
+            buyCity: bestBuyPrice.city,
+            buyPrice: bestBuyPrice.sellPriceMin,
+            buyPriceDate: bestBuyPrice.sellPriceMinDate,
+            sellCity: bestSellPrice.city,
+            sellPrice: bestSellPrice.buyPriceMax,
+            sellPriceDate: bestSellPrice.buyPriceMaxDate,
+            profit: bestProfit,
+            profitMargin: profitMargin
+        )
+    }
+
+
+    // MARK: - Key
+
+    private struct MarketFlipKey: Hashable {
+        let itemID: String
+        let quality: Int
     }
 }

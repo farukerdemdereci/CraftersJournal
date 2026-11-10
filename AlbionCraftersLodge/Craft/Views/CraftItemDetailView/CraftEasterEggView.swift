@@ -153,9 +153,15 @@ struct CraftEasterEggView: View {
 
         case .apoforeal:
             return "apoforeal"
-            
+
         case .cambazz:
             return "cambazz"
+
+        case .glanced:
+            return "glanced"
+
+        case .kirikkalp39:
+            return "kirikkalp39"
         }
     }
 
@@ -169,12 +175,18 @@ struct CraftEasterEggView: View {
 
         case .apoforeal:
             return "Apoforeal"
-            
+
         case .cambazz:
             return "Cambazz"
+
+        case .glanced:
+            return "Glanced"
+
+        case .kirikkalp39:
+            return "Kirikkalp39"
         }
     }
-    
+
     private var subtitle: String {
         switch type {
 
@@ -189,43 +201,61 @@ struct CraftEasterEggView: View {
 
         case .cambazz:
             return "The Chosen of Nature"
+
+        case .glanced:
+            return "The Wandering Minstrel"
+
+        case .kirikkalp39:
+            return "The Lost Arrow"
         }
     }
-    
+
     private var motto: String {
         switch type {
-            
+
         case .sectumsempra:
             return "Sectum burada mı?"
-            
+
         case .rocknyusuf:
             return "RockNYusuf'a loot emanet etmem. Ama fight emanet ederim."
-            
+
         case .apoforeal:
             return "Özgürlük zincirin kırılmasıyla başlamaz."
-            
+
         case .cambazz:
             return "Doğa seçimini yaptı."
+
+        case .glanced:
+            return "Cevabını şehirlerde bulamadığı soruların peşinden gitti."
+
+        case .kirikkalp39:
+            return "Hayatında ilk kez, hedefine varmakta geç kalmıştı."
         }
     }
-    
+
     private var source: String {
         switch type {
-            
+
         case .sectumsempra:
             return "— Bridgewatch ve Lymhurst arasındaki eski ticaret yollarında dolaşan anlatılardan derlenmiş bir kayıt."
-            
+
         case .rocknyusuf:
             return "— Inis Mon’da savaşmış maceracıların ve Bridgewatch’ta dolaşan eski anlatıların derlemesi."
-            
+
         case .apoforeal:
             return "— Bridgewatch kayıtları ve eski guild savaşçılarının anlatılarından derlenmiştir."
-            
+
         case .cambazz:
             return "— Bridgewatch ormanlarında ve eski druid anlatılarında geçen kayıtlardan."
+
+        case .glanced:
+            return "— Black Zone’un derinliklerinden dönen gezginlerin ve kaynağı doğrulanamayan eski şifacı anlatılarının derlemesi."
+
+        case .kirikkalp39:
+            return "— Lymhurst ormanlarında, eski askerlerin ve hanlarda yıllarca anlatılan söylentilerin derlemesi."
         }
     }
-    
+
     private var story: String {
         switch type {
         case .sectumsempra:
@@ -350,85 +380,85 @@ struct CraftEasterEggView: View {
             return """
             Rocknyusuf hakkında anlatılan hikâyelerin yarısı yalandır.
             Diğer yarısının ise Rocknyusuf tarafından uydurulduğu düşünülür.
-            
+
              Bridgewatch pazarlarında onu tanıyan tüccarlar, kendisinin yıllar boyunca “nadir eşya simsarı”, “keşif uzmanı”, “antik harita yorumcusu” ve en az bir kez “kraliyet danışmanı” olduğunu iddia ettiğini söyler.
-            
+
             Bu unvanların hiçbirinin doğrulandığı görülmemiştir.
-            
+
             Bir dönem, sıradan bir buz kristalini “Avalon’dan düşmüş kadim bir parça” diye sattığı; başka bir sefer aynı atı iki farklı kişiye aynı gün sattığı; hatta bir grup maceracıya Inis Mon’a giden gizli bir geçit sattıktan sonra haritada gösterdiği yolun doğrudan bir uçuruma çıktığı anlatılır.
-            
+
             Kendisinden alışveriş yapanların büyük kısmı bir daha onunla alışveriş yapmamıştır.
-            
+
             Fakat RockNYusuf’un adı ne zaman bir savaş hikâyesinde geçse anlatının tonu değişir.
-            
+
             Çünkü RockNYusuf’un üçkağıtçılığı kadar iyi bilinen başka bir özelliği daha vardır:
             Permafrost Prism kullanmayı gerçekten bilir.
-            
+
             Onun hakkındaki en meşhur hikâye, Inis Mon’da Big Mama’ya karşı yapılan bir av sırasında yaşanmıştır.
-            
+
             RockNYusuf’un o gruba nasıl katıldığı bugün bile tartışmalıdır. Bazıları davet edildiğini söyler.
-            
+
             Bazıları kendisini “world boss uzmanı” olarak tanıtıp gruba girdiğini.
-            
+
             Bazıları ise boss loot’undan pay alabilmek için son anda kafileye karıştığını iddia eder.
-            
+
             RockNYusuf bu soruya hiçbir zaman net cevap vermemiştir.
-            
+
             Savaş başladığında grubun çoğu onun fazla işe yaramayacağını düşünüyordu. İlk birkaç dakikada gerçekten de pek bir şey yapmadı.
-            
+
             Bir tüccarın anlattığına göre RockNYusuf, fight’ın ortasında bile bir takım arkadaşına indirimli potion satmaya çalışıyordu.
-            
+
             Sonra Big Mama saldırdı.
             Ön hat dağıldı.
             Bir healer düştü.
             İki savaşçı pozisyonunu kaybetti.
             Ve birkaç saniye içinde bütün grup wipe’ın eşiğine geldi.
             O anda Rocknyusuf’un gülmeyi bıraktığı söylenir.
-            
+
             Permafrost Prism’i kaldırdı.
-            
+
             İlk buz patlaması alanı kapattı.
-            
+
             İkincisi, dağılan takımın yeniden pozisyon alması için zaman kazandırdı.
-            
+
             Üçüncüsünde Big Mama’nın çevresindeki yaratıklar neredeyse tamamen hareket edemez hâle geldi.
-            
+
             O ana kadar kimsenin ciddiye almadığı adam, bir anda bütün fight’ın ritmini kontrol etmeye başlamıştı.
-            
+
             O gün orada bulunan bir oyuncunun yıllar sonra şu sözü söylediği anlatılır:
-            
+
             “RockNYusuf’a gümüş emanet etmem. Ama fight emanet ederim.”
-            
+
             Takım toparlandı.
             Healer yeniden ayağa kalktı.
             Tank geri döndü.
-            
+
             Ve RockNYusuf, birkaç dakika boyunca Permafrost’un etkisini neredeyse kusursuz bir zamanlamayla kullanarak grubun tekrar savaş düzenine girmesini sağladı.
-            
+
             Big Mama sonunda düştüğünde takımın çoğu bitkin hâlde yere oturmuştu.
-            
+
             Rocknyusuf ise loot’un yanında durmuş, savaş boyunca hiçbir şey olmamış gibi davranıyordu.
-            
+
             Birinin ona nasıl bu kadar iyi Permafrost kullandığını sorduğu söylenir.
-            
+
             RockNYusuf’un verdiği cevap yalnızca şudur:
-            
+
             “Bazı şeyleri parayla öğrenemezsin.”
-            
+
             Ardından loot paylaşımı sırasında fazladan iki item aldığı iddia edilir.
             Bu iddia hiçbir zaman kanıtlanamamıştır.
-            
+
             RockNYusuf’un Inis Mon’dan sonra nereye gittiği kesin değildir.
-            
+
             Bazıları Bridgewatch’a geri döndüğünü söyler.
             Bazıları Martlock’ta sahte expedition mapleri satarken görüldüğünü.
-            
+
             Bir başka söylentiye göre ise Caerleon’da “garantili Black Market yatırımı” adı altında oldukça şüpheli bir işe girişmiştir.
-            
+
             Fakat bir Permafrost Prism taşıyan, gereğinden fazla özgüvenli ve size “çok iyi bir fırsat” anlatmaya çalışan bir adamla karşılaşırsanız dikkatli olun.
-            
+
             Size sattığı şey büyük ihtimalle düşündüğünüz şey değildir.
-            
+
             Ama savaş çıkarsa...
             yanında kalmanız tavsiye edilir.
             """
@@ -711,7 +741,7 @@ struct CraftEasterEggView: View {
 
             bir başkasının kaçabilmesi için düşmanın üzerine yürüdüğünü söyler.
             """
-            
+
         case .cambazz:
             return """
             Cambazz’ın savaş alanlarında nasıl anılmaya başladığını anlatan hikâyelerin çoğu birbirini tutmaz.
@@ -788,7 +818,7 @@ struct CraftEasterEggView: View {
 
             Saatlerce yürüdükten sonra büyük, yaşlı bir ağacın gölgesine oturdu.
 
-            Biraz dinlenmek istedi. Bazı anlatılara göre ise ağacın altında 31 çekerken uyuyakalmıştı.
+            Biraz dinlenmek istedi. Ve oracıkta uyuyakaldı.
 
             Gözlerini tekrar açtığında artık ağacın altında değildi.
 
@@ -868,6 +898,92 @@ struct CraftEasterEggView: View {
 
             Sonunda beklemekten vazgeçip gidip onu kendisi aldı.
             """
+
+        case .glanced:
+            return """
+                Glanced’ın nerede doğduğu hiçbir zaman kesin olarak bilinmedi. Gençlik yıllarında onu tanıyanların çoğu, geçmişini sormanın pek bir anlamı olmadığını söylerdi; çünkü ya konuyu değiştirir ya da elindeki enstrümanı çalmaya başlardı. Bir dönem Lymhurst’te, başka bir dönem Bridgewatch sokaklarında görülmüş, daha sonra aylarca hiçbir şehirde ortaya çıkmamıştı. Nereden geldiğinden çok, nereye gideceğini yalnızca kendisinin bildiği bir adamdı.
+
+                Onu tanınır hâle getiren şey müziğiydi. Glanced, eline aldığı hemen her enstrümanı çalabiliyor, özellikle telli çalgılarda olağanüstü bir ustalık gösteriyordu. Büyük salonlardan çok sokakları tercih ederdi. Pazar yerlerinin köşelerinde, hanların önünde veya şehir meydanlarında saatlerce çaldığı olurdu. Kalın ve sakin sesi başladığında çevredeki konuşmalar yavaşça kesilir, insanlar farkında olmadan ona doğru yaklaşırdı. Şarkıları çoğunlukla uzak yollar, terk edilmiş yerler ve geri dönmeyen gezginler hakkındaydı.
+
+                Görünüşü de en az sesi kadar dikkat çekerdi. Fit, güçlü fakat gösterişsiz bir yapısı vardı. Yoldan geçen kadınların dönüp ona baktığını fark etmemek zordu. Glanced ise bu ilgiyi hiçbir zaman fazla ciddiye almazdı. İnsanlarla kolay konuşur, gerektiğinde etkileyici olabilirdi ama peşinden kalabalık sürüklemekten hoşlanan biri değildi. Birkaç saat boyunca bütün meydanın dikkatini üzerine çekip ardından kimseye veda etmeden şehri terk etmesi onun için olağan bir şeydi.
+
+                Yanında hemen her zaman bir **broadsword** taşırdı. Buna rağmen Glanced’ın ciddi bir düelloya veya kanlı bir çatışmaya karıştığına dair güvenilir bir anlatı yoktur. Herhangi bir orduda hizmet etmedi, bir loncaya bağlanmadı, paralı askerlik yapmadı ve bilinen bir düşmanı olmadı. Kılıcı, savaş arayan bir adamın silahından çok uzun yollarda yalnız gezen birinin tedbiri gibiydi.
+
+                Belki de bu yüzden resmi kayıtlarda adına neredeyse hiç rastlanmaz. Hakkında açılmış bir soruşturma, işlediği bilinen bir suç veya bağlı olduğu siyasi bir topluluk yoktur. Hiçbir şehir muhafızının arananlar listesine girmediği gibi, herhangi bir ordunun kayıtlarında da yer almaz. Ona ait doğrulanmış bir portre bulunmaması da buradan gelir. Yıllar sonra ortaya çıkan bazı çizimlerin Glanced’a ait olduğu iddia edilmiş olsa da bunların hiçbiri doğrulanamamıştır.
+
+                Hayatının ilerleyen dönemlerinde ise müziğin yanında başka bir merak gelişmeye başladı: **tıp**.
+
+                Başlangıçta şehirlerdeki şifacılarla vakit geçirdi. Yaraların neden bazen kolayca iyileştiğini, bazen ise aynı yaranın insanı birkaç gün içinde öldürdüğünü sorguluyordu. Şifalı bitkileri, zehirleri, mantarları ve farklı bölgelerde kullanılan tedavi yöntemlerini araştırmaya başladı. Zamanla yanında taşıdığı nota kâğıtlarının arasına tıbbi notlar, bitki çizimleri ve eski metinlerden alınmış parçalar karıştı.
+
+                Glanced’ın özellikle geleneksel şifacıların cevap veremediği sorularla ilgilendiği söylenirdi. Savaş alanlarında görülen ağır yaralar, zehirli yaratıkların salgıları ve yalnızca tehlikeli bölgelerde yetişen nadir bitkiler üzerine notlar topluyordu. Bir süre sonra şehirlerde bulabildiği bilginin kendisine yetmediği anlaşıldı.
+
+                Son güvenilir bilgiler, onun araştırmalarını sürdürmek amacıyla **Black Zone** bölgelerine doğru yola çıktığını gösterir.
+
+                Yanında fazla eşya yoktu. Birkaç kitap, bitki örnekleri toplamak için küçük kaplar, tıbbi malzemeler, eski enstrümanlarından biri ve her zamanki broadsword’u. Yolculuğun ilk dönemlerinde onu gördüğünü söyleyen birkaç gezgin vardır. Birisi harap olmuş bir yapının duvarlarındaki eski yazıları incelerken gördüğünü, bir başkası ise ağır yaralı bir yolcuyu tedavi eden kalın sesli bir adamla karşılaştığını anlatmıştır.
+
+                Sonrasında iz tamamen kaybolur.
+
+                Yıllar geçtikçe Glanced’ın Black Zone’un daha derinlerine ilerlediği söylentileri yayıldı. Bazı eski notlarında unutulmuş uygarlıkların tedavi yöntemlerine ve haritalarda artık gösterilmeyen bölgelere dair işaretler bulunduğu iddia edilir. Bu nedenle araştırmacıların bir kısmı onun **Kadim Topraklar** olarak anılan bölgelere ulaşmaya çalışmış olabileceğine inanır.
+
+                Bunun doğru olup olmadığı bilinmiyor.
+
+                Glanced’ın öldüğüne dair bir kayıt yoktur. Mezarı bulunmamıştır. Kılıcı veya enstrümanları ele geçirilmemiştir. Yıllar sonra Black Zone’dan dönen bazı yolcular geceleri uzaktan tek başına çalınan bir enstrüman duyduklarını anlatmış, birkaç kişi melodinin eski şehir meydanlarında Glanced’ın çaldığı ezgilere benzediğine yemin etmiştir.
+
+                Bunların ne kadarının gerçek olduğu bilinmez.
+
+                Glanced hakkında kesin olarak bilinen son şey, gençliğinde şehir sokaklarını müziğiyle dolduran adamın bir gün sanatını geride bırakıp cevabını şehirlerde bulamadığı soruların peşinden gitmiş olmasıdır.
+
+                Nereye ulaştığı ise hâlâ bilinmiyor.
+                """
+
+        case .kirikkalp39:
+            return """
+                Lymhurst’te onu gerçek adıyla tanıyan çok az kişi vardı. Çoğu insan ona yalnızca **39** derdi. Neden 39 dendiğini ise kimse kesin olarak bilmiyordu. Lymhurst’ün doğusundaki avcılar, yıllar önce bir çatışmada otuz dokuz adamı uzun yayıyla indirdiğini anlatırdı. Bridgewatch hanlarında onun tam otuz dokuz kadınla birlikte olduğu, kırkıncıyı ise özellikle reddettiği söylenirdi. Thetford’da anlatılan hikâye çok daha kabaydı; bazı sarhoşlar lakabın adamın otuz dokuz santimetrelik bir özelliğinden geldiğine yemin ederdi. Başka şehirlerde otuz dokuz ödül avı, otuz dokuz günlük bir kuşatma ya da tek bir gecede vurduğu otuz dokuz hedef gibi bambaşka hikâyeler dolaşırdı. 39 bunların hiçbirini doğrulamazdı. Kendisine sorulduğunda yalnızca gülümser, “Hangisini duydun?” diye sorardı.
+
+                Hakkında hikâye uydurulması şaşırtıcı değildi. 39 hiçbir yerde uzun süre kalmazdı. Bir hafta Lymhurst ormanlarında avcılarla görülür, birkaç hafta sonra Bridgewatch’ta bir handa zar oynarken ortaya çıkar, ardından Thetford yollarında bir kervana eşlik ettiği duyulurdu. Aylarca ortadan kaybolduğu da olurdu. Yine de gittiği şehirlerde mutlaka onu tanıyan biri çıkardı. Bir hana girdiğinde birkaç masa başını çevirir, eski bir tüccar omzuna vurur, yıllar önce eşkıyalardan kurtardığı bir kervancı içkisini öderdi. Bazen de karşı masadan bir kadın uzun uzun ona bakardı. 39’un bu bakışları fark etmeme gibi bir alışkanlığı hiçbir zaman olmadı.
+
+                Kadınlarla arası fazlasıyla iyiydi. Bir şehirde bir terzi kızına ertesi sabah orman çiçekleri bırakır, başka bir şehirde genç bir şifacıyı gece yarısına kadar yolculuk hikâyeleriyle güldürürdü. Kimseye büyük sözler vermezdi; zaten birkaç hafta sonra nerede olacağını kendisi bile bilmezdi. Martlock’ta bir keresinde kendisini genç bir muhafızın kızına “Lymhurst’ün en iyi okçusu” diye tanıtmış, kız da bunu kimin söylediğini sorunca hiç düşünmeden “Genellikle ben,” diye cevap vermişti. Fakat işin şakası bir yana, yayı konusunda pek de yalan söylemiyordu.
+
+                39’un kullandığı uzun yay başkasının elinde ağır ve hantal kalırdı. Onun elindeyse sanki yıllardır vücudunun bir parçasıymış gibi hareket ederdi. Koşarken atış yapabilir, sis içinde sesi takip ederek hedef bulabilir, bir ağacın arkasından yalnızca omzunun küçük bir bölümünü gösteren adama yüzlerce adım öteden ok gönderebilirdi. Fakat onu gerçekten farklı yapan şey yalnızca nişancılığı değildi. Lymhurst ormanlarını avucunun içi gibi bilirdi. Kırılmış bir daldan kaç kişinin geçtiğini tahmin eder, yosuna bakarak yönünü bulur, toprağın kokusundan yaklaşan yağmuru anlardı. Başkalarının harita gördüğü yerde 39 işaretler, sesler ve kokulardan oluşan bir dil görürdü.
+
+                Yıllar boyunca şehirler değişti, hanlar değişti, kadınların isimleri değişti. 39 ise değişmedi. Ta ki bir gün Lymhurst’e döndüğünde **Elara** ile tanışana kadar. Elara onu tanımıyordu ve bu, 39’un onda ilk sevdiği şey olmuştu. Bir fırının önünde, genç kadının taşıdığı un çuvallarından birini habersizce omzuna almıştı. Elara bunun için yardıma ihtiyacı olmadığını söylediğinde 39, “Biliyorum. Konuşmak için daha iyi bir bahanem yoktu,” demişti. Elara gözlerini devirmiş ama çuvalı geri almamıştı.
+
+                Başlangıçta 39 bunun da önceki ilişkileri gibi kısa süreceğini düşündü. Fakat Elara onun hikâyelerinden etkilenmek yerine çoğu zaman başını belaya soktuğunu söylerdi. 39 buna macera der, Elara aptallık olduğunu söylerdi. Zamanla Bridgewatch’a yaptığı uzun yolculuklar kısalmaya, Thetford seyahatleri ertelenmeye başladı. Bir sabah yol çantasını hazırlayıp kapıya kadar geldiği, birkaç dakika sessizce bekledikten sonra yeniden içeri döndüğü bile oldu. Arkadaşları onunla “39 sonunda evcilleşti,” diye dalga geçmeye başladı. Bu kez 39 yalnızca gülüyor, eski zamanlardaki gibi cevap vermiyordu.
+
+                Bir gün Elara’yla Lymhurst’ün dışındaki küçük bir tepede otururken aşağıdaki ormana bakıp oraya bir ev yapılabileceğini söyledi. Hayatında ilk kez bir sonraki yolculuğu değil, kalacağı yeri düşünüyordu. Ormana yakın küçük bir ev, kapının yanında uzun yayı, bahçede Elara’nın yetiştirmek istediği bitkiler… Belki birkaç yıl sonra çocuklar. Belki bir sabah uyandığında hiçbir yere gitmek zorunda olmamak. Yıllarca bütün yolları bilen adam, sonunda kalmak istediği bir yer bulmuştu.
+
+                Sonra Lymhurst’ün çanları çaldı. Sınırdaki çatışmalar büyümüş ve şehir seferberlik ilan etmişti. 39 sıradan bir avcı değildi; yıllarca Lymhurst birliklerine rehberlik etmiş, keşiflere katılmış ve birçok çatışmada okçularla birlikte savaşmıştı. Uzun yay birlikleri arasında adı biliniyordu. Bu yüzden çağrı doğrudan ona geldi. Seferde okçu birliklerinin komutasını üstlenecekti.
+
+                Elara emri sessizce okudu. 39 gitmek zorunda olduğunu söylediğinde yalnızca başını salladı. Ona seferin uzun sürmeyeceğine söz verdi. Döndüğünde tepede konuştukları evi gerçekten yapacaklarını söyledi. Elara ona uzun süre baktı ve yalnızca, “Önce dön,” dedi.
+
+                Sefer birkaç haftalık olacaktı. Aylar sürdü. Haber yolları kesildi, birlikler defalarca yer değiştirdi, gönderilen mektupların çoğu hiçbir zaman yerine ulaşmadı. 39 okçularını açık arazide harcamak yerine ormanı kullandı. Dar geçitlerde pusu kurdu, adamlarını yüksek ağaçların arasına gizledi, düşmanın hareket edeceği yolları önceden tahmin etti. Bazı çatışmalarda düşman ilk okun nereden geldiğini anlayamadan geri çekilmek zorunda kaldı. Adamları ona güveniyordu ve 39 iyi bir komutandı. Yine de savaş, ne kadar iyi olursan ol senden bir şeyler alıyordu. Sefer sona erdiğinde yanında götürdüğü adamlardan bazıları artık yoktu. 39 da giderkenki adam değildi.
+
+                Lymhurst’ün kulelerini yeniden gördüğünde aklına zafer ya da savaş gelmedi. Yalnızca Elara geldi. Atından iner inmez eski sokağa yöneldi. Fırına yaklaştığında önce çiçekleri, ardından kalabalığı ve müziği gördü. Karşı kaldırımda duran yaşlı bir kadın onu tanıdı; yüzündeki ifade 39’un soru sormasına gerek bırakmadı. Aylar önce onun savaşta kaybolduğu ve büyük ihtimalle öldüğü haberi şehre ulaşmıştı. Elara uzun süre beklemiş, fakat sonunda onun dönmeyeceğine inanmıştı.
+
+                Düğün o gündü.
+
+                39 kapıya yaklaşmadı. Kimseye kendisini haber vermedi. Sokağın karşısında sessizce durdu ve bir süre sonra açık pencereden Elara’yı gördü. Gülüyordu. Aylar boyunca zihninde taşıdığı yüz aynıydı, ama artık başka bir hayatın içindeydi. 39 uzun süre baktı, sonra arkasını döndü ve yürüdü.
+
+                O gece onu eski bir handa görenler oldu. Normalde 39 bir hana girdiğinde masaların sesi yükselirdi; o gece ise tek başına oturmuş, önündeki içkiye neredeyse hiç dokunmamıştı. Kimse yanına gitmedi. Sabah olduğunda odası boştu. Atı, yayı ve eşyaları gitmişti. Nereye gittiğini kimse bilmiyordu.
+
+                İlk zamanlarda herkes hâlâ ondan **39** diye bahsediyordu. “39 kuzeye gitmiş,” “39’u Bridgewatch yolunda görmüşler,” “Birkaç ay sonra yine çıkar gelir,” deniyordu. Fakat aylar geçti, ardından yıllar. O dönmedi. Zamanla Lymhurst hanlarında hikâyesini anlatanlar ona başka bir isim vermeye başladı. İlk kimin söylediğini kimse hatırlamadı, fakat isim kaldı: **Kırıkkalp**.
+
+                Çünkü 39’un ne anlama geldiğini kimse gerçekten bilmiyordu. Ama neden **Kırıkkalp** dendiğini herkes biliyordu.
+
+                Zamanla iki isim birleşti. Avcılar, askerler ve eski yol arkadaşları ondan **Kırıkkalp39** diye bahsetmeye başladı. Yıllar sonra Lymhurst’ten günlerce uzakta bir ormanda eski bir ağacın gövdesine saplanmış uzun bir ok bulunduğu söylendi. Thetford’un sislerinde sırtında uzun yay taşıyan yalnız bir adam görüldüğüne yemin edenler çıktı. Bridgewatch’ta bir kadın, handa gördüğü sessiz bir yabancının ona çok benzediğini anlattı. Ama hiçbiri doğrulanmadı.
+
+                Kırıkkalp39 bir daha hiçbir şehirde gerçekten görülmedi. Yine de adı kaybolmadı. Genç okçular onun atışlarını anlatmaya devam etti. Yaşlı avcılar Lymhurst ormanlarında yollarını kaybettiklerinde, “Kırıkkalp burada olsaydı çoktan yolu bulmuştu,” dedi. Bazı kadınlar yıllar önce tanıdıkları fazla kendine güvenen gezgini hâlâ hatırladı.
+
+                Ve hanlarda biri bugün bile “39 ne demekti?” diye sorduğunda herkesin farklı bir cevabı vardır.
+
+                Otuz dokuz öldürme. Otuz dokuz kadın. Otuz dokuz ödül. Otuz dokuz günlük bir kuşatma. Ya da Thetford’da anlatılan o biraz daha ayıp hikâye.
+
+                Ama Kırıkkalp39’ın gerçek hikâyesini bilenler başka bir şey söyler.
+
+                Hayatı boyunca yüzlerce adım öteden hedefleri vurabilen adam, bir gün ilk kez gerçekten kalmak istediği yeri bulmuştu.
+
+                Ve hayatında ilk kez, hedefine varmakta geç kalmıştı.
+                """
         }
     }
 }

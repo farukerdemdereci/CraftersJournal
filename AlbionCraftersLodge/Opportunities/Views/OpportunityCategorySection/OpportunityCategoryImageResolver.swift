@@ -6,7 +6,10 @@
 //
 
 enum OpportunityCategoryImageResolver {
-    static func imageName(for category: String) -> String {
+
+    static func imageName(
+        for category: String
+    ) -> String {
 
         switch category {
 
@@ -108,6 +111,12 @@ enum OpportunityCategoryImageResolver {
 
         case "capes":
             return "cape"
+
+        case "tools":
+            return "tool"
+
+        case "gathering_gear":
+            return "gathering_gear"
 
         default:
             return ""

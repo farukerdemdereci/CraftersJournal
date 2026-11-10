@@ -13,6 +13,8 @@ enum CraftEasterEggType {
     case rocknyusuf
     case apoforeal
     case cambazz
+    case glanced
+    case kirikkalp39
 
     static func resolve(
         variant: ItemVariant,
@@ -44,11 +46,23 @@ enum CraftEasterEggType {
         ) {
             return .apoforeal
         }
-        
+
         if variant.displayName.localizedCaseInsensitiveContains(
             "Blight Staff"
         ) {
             return .cambazz
+        }
+
+        if variant.displayName.localizedCaseInsensitiveContains(
+            "Broadsword"
+        ) {
+            return .glanced
+        }
+
+        if variant.displayName.localizedCaseInsensitiveContains(
+            "Longbow"
+        ) {
+            return .kirikkalp39
         }
 
         return nil

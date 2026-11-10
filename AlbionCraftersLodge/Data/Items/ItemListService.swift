@@ -9,28 +9,18 @@ import Foundation
 
 final class ItemListService: ItemListServiceProtocol {
 
-    private struct ItemFile: Decodable {
-        let items: [Item]
-    }
+    func fetchData() throws -> CraftableItemsData {
 
-    func fetchItems() throws -> [Item] {
-        guard let url = Bundle.main.url(
-            forResource: "items",
-            withExtension: "json"
-        ) else {
+        guard let url = Bundle.main.url(forResource: "items", withExtension: "json") else {
             throw ItemListServiceError.fileNotFound
         }
 
         let data = try Data(contentsOf: url)
 
-        let itemFile = try JSONDecoder().decode(
-            ItemFile.self,
-            from: data
-        )
-
-        return itemFile.items
+        return try JSONDecoder().decode(CraftableItemsData.self, from: data)
     }
 }
+
 
 enum ItemListServiceError: Error {
     case fileNotFound

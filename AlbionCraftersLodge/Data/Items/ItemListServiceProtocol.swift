@@ -8,5 +8,5 @@
 import Foundation
 
 protocol ItemListServiceProtocol {
-    func fetchItems() throws -> [Item]
+    func fetchData() throws -> CraftableItemsData
 }
