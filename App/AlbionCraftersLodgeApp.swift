@@ -10,6 +10,8 @@ import SwiftUI
 @main
 struct AlbionCraftersLodgeApp: App {
 
+    private let itemListService = ItemListService()
+    
     @State
     private var selectedServer =
         ServerPreferences.shared.selectedServer()
@@ -54,7 +56,7 @@ struct AlbionCraftersLodgeApp: App {
 
                             self.selectedServer =
                                 server
-                        }
+                        }, itemListService: itemListService
                     )
                     .id(
                         selectedServer.rawValue

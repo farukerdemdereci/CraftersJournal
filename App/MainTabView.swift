@@ -18,6 +18,8 @@ enum MainTab: Hashable {
 @MainActor
 struct MainTabView: View {
 
+    private let itemListService: ItemListServiceProtocol
+    
     let selectedServer: AlbionServer
     let onServerChange: (AlbionServer) -> Void
 
@@ -38,7 +40,7 @@ struct MainTabView: View {
         selectedServer: AlbionServer,
         selectedTab: Binding<MainTab>,
         onServerChange: @escaping (AlbionServer) -> Void,
-        itemListService: ItemListServiceProtocol = ItemListService()
+        itemListService: ItemListServiceProtocol
     ) {
 
         self.selectedServer =
@@ -50,6 +52,7 @@ struct MainTabView: View {
         self.onServerChange =
             onServerChange
 
+        self.itemListService = itemListService
 
         _opportunitiesViewModel =
             State(
@@ -83,6 +86,8 @@ struct MainTabView: View {
         ) {
 
             OpportunitiesView(
+                itemListService: itemListService,
+                
                 viewModel:
                     opportunitiesViewModel,
 
@@ -106,7 +111,7 @@ struct MainTabView: View {
 
 
             CraftItemListView(
-                viewModel:
+                itemListService: itemListService, viewModel:
                     craftItemListViewModel,
 
                 selectedServer:

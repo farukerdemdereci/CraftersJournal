@@ -438,17 +438,3 @@ struct RequiredResourcesSection: View {
         )
     }
 }
-
-
-#if DEBUG
-
-#Preview {
-
-    RequiredResourcesSection(
-        viewModel:
-            .preview
-    )
-    .padding()
-}
-
-#endif

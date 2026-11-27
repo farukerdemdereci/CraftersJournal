@@ -466,17 +466,3 @@ struct EstimatedSalePriceSection: View {
         )
     }
 }
-
-
-#if DEBUG
-
-#Preview {
-
-    EstimatedSalePriceSection(
-        viewModel:
-            .preview
-    )
-    .padding()
-}
-
-#endif

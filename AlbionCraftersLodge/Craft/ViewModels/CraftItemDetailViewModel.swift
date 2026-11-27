@@ -135,8 +135,7 @@ final class CraftItemDetailViewModel {
         variant: ItemVariant,
 
         itemListService:
-            ItemListServiceProtocol =
-                ItemListService(),
+            ItemListServiceProtocol,
 
         marketDataRepository:
             CraftItemMarketDataRepositoryProtocol =
@@ -770,23 +769,3 @@ final class CraftItemDetailViewModel {
                 )
     }
 }
-
-
-#if DEBUG
-
-extension CraftItemDetailViewModel {
-
-    static var preview:
-        CraftItemDetailViewModel {
-
-        CraftItemDetailViewModel(
-            server:
-                .europe,
-
-            variant:
-                .preview
-        )
-    }
-}
-
-#endif

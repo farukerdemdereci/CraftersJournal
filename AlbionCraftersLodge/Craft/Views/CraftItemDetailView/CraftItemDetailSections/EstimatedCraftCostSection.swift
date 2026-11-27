@@ -434,17 +434,3 @@ struct EstimatedCraftCostSection: View {
             )
     }
 }
-
-
-#if DEBUG
-
-#Preview {
-
-    EstimatedCraftCostSection(
-        viewModel:
-            .preview
-    )
-    .padding()
-}
-
-#endif

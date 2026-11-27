@@ -116,8 +116,7 @@ final class OpportunitiesViewModel {
         server: AlbionServer,
 
         itemListService:
-            ItemListServiceProtocol =
-            ItemListService(),
+            ItemListServiceProtocol,
 
         opportunityRepository:
             OpportunityRepository =

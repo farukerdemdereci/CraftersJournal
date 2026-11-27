@@ -12,7 +12,8 @@ import SwiftUI
 struct OpportunitiesView: View {
 
     // MARK: - Dependencies
-
+    private let itemListService: ItemListServiceProtocol
+    
     private var viewModel:
         OpportunitiesViewModel
 
@@ -39,6 +40,8 @@ struct OpportunitiesView: View {
     // MARK: - Init
 
     init(
+        itemListService: ItemListServiceProtocol,
+        
         viewModel:
             OpportunitiesViewModel,
 
@@ -50,7 +53,8 @@ struct OpportunitiesView: View {
                 AlbionServer
             ) -> Void
     ) {
-
+        self.itemListService = itemListService
+        
         self.viewModel =
             viewModel
 
@@ -460,7 +464,7 @@ struct OpportunitiesView: View {
                                             selectedServer,
 
                                         variant:
-                                            variant
+                                            variant, itemListService: itemListService
                                     )
                             )
 

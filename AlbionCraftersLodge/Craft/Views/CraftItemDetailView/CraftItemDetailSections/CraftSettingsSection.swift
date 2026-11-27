@@ -724,17 +724,3 @@ struct CraftSettingsSection: View {
         )
     }
 }
-
-
-#if DEBUG
-
-#Preview {
-
-    CraftSettingsSection(
-        viewModel:
-            .preview
-    )
-    .padding()
-}
-
-#endif

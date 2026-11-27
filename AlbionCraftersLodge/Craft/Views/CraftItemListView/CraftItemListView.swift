@@ -11,7 +11,7 @@ import SwiftUI
 struct CraftItemListView: View {
 
     // MARK: - Properties
-
+    private let itemListService: ItemListServiceProtocol
     let viewModel: CraftItemListViewModel
     let selectedServer: AlbionServer
 
@@ -28,15 +28,13 @@ struct CraftItemListView: View {
     // MARK: - Init
 
     init(
+        itemListService: ItemListServiceProtocol,
         viewModel: CraftItemListViewModel,
         selectedServer: AlbionServer
     ) {
-
-        self.viewModel =
-            viewModel
-
-        self.selectedServer =
-            selectedServer
+        self.itemListService = itemListService
+        self.viewModel = viewModel
+        self.selectedServer = selectedServer
     }
 
 
@@ -378,7 +376,7 @@ struct CraftItemListView: View {
                                         selectedServer,
 
                                     variant:
-                                        variant
+                                        variant, itemListService: itemListService
                                 )
                         )
 
@@ -485,19 +483,3 @@ struct CraftItemListView: View {
         .resizable()
     }
 }
-
-
-#if DEBUG
-
-#Preview {
-
-    CraftItemListView(
-        viewModel:
-            CraftItemListViewModel(),
-
-        selectedServer:
-            .europe
-    )
-}
-
-#endif

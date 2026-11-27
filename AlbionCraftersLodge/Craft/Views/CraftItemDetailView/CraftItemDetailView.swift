@@ -363,19 +363,3 @@ struct CraftItemDetailView: View {
         )
     }
 }
-
-
-#if DEBUG
-
-#Preview {
-
-    NavigationStack {
-
-        CraftItemDetailView(
-            viewModel:
-                .preview
-        )
-    }
-}
-
-#endif

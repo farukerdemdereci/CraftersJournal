@@ -34,8 +34,7 @@ final class CraftItemListViewModel {
 
     init(
         itemListService:
-            ItemListServiceProtocol =
-            ItemListService()
+            ItemListServiceProtocol
     ) {
 
         self.itemListService =
