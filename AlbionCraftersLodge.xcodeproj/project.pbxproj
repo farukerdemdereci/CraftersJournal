@@ -14,11 +14,22 @@
 		EB98CDA03072821D0051EF0A /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = EB98CD9F3072821D0051EF0A /* Supabase */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		EBD2343230B9A2B80014E25F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EB51E7F53034844F00AEAB9F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EB51E7FC3034844F00AEAB9F;
+			remoteInfo = AlbionCraftersLodge;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AlbionCraftersLodge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB52D73C3088F7540068C8D0 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		EB52D7403088FAA40068C8D0 /* ItemLocalizationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLocalizationService.swift; sourceTree = "<group>"; };
 		EB52D7423088FD0A0068C8D0 /* ItemLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLanguage.swift; sourceTree = "<group>"; };
+		EBD2342E30B9A2B80014E25F /* AlbionCraftersLodgeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlbionCraftersLodgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -50,6 +61,11 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		EBD2342F30B9A2B80014E25F /* AlbionCraftersLodgeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AlbionCraftersLodgeTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -59,6 +75,13 @@
 			files = (
 				EB98CD9E3072821D0051EF0A /* PostgREST in Frameworks */,
 				EB98CDA03072821D0051EF0A /* Supabase in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EBD2342B30B9A2B80014E25F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -74,6 +97,7 @@
 				EB52D7373088F3060068C8D0 /* Settings */,
 				EB98CD9330700FE50051EF0A /* App */,
 				EB51E7FF3034844F00AEAB9F /* AlbionCraftersLodge */,
+				EBD2342F30B9A2B80014E25F /* AlbionCraftersLodgeTests */,
 				EB51E7FE3034844F00AEAB9F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -82,6 +106,7 @@
 			isa = PBXGroup;
 			children = (
 				EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */,
+				EBD2342E30B9A2B80014E25F /* AlbionCraftersLodgeTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,6 +140,29 @@
 			productReference = EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */;
 			productType = "com.apple.product-type.application";
 		};
+		EBD2342D30B9A2B80014E25F /* AlbionCraftersLodgeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EBD2343630B9A2B80014E25F /* Build configuration list for PBXNativeTarget "AlbionCraftersLodgeTests" */;
+			buildPhases = (
+				EBD2342A30B9A2B80014E25F /* Sources */,
+				EBD2342B30B9A2B80014E25F /* Frameworks */,
+				EBD2342C30B9A2B80014E25F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EBD2343330B9A2B80014E25F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				EBD2342F30B9A2B80014E25F /* AlbionCraftersLodgeTests */,
+			);
+			name = AlbionCraftersLodgeTests;
+			packageProductDependencies = (
+			);
+			productName = AlbionCraftersLodgeTests;
+			productReference = EBD2342E30B9A2B80014E25F /* AlbionCraftersLodgeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -122,11 +170,15 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2630;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
 					EB51E7FC3034844F00AEAB9F = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					EBD2342D30B9A2B80014E25F = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = EB51E7FC3034844F00AEAB9F;
 					};
 				};
 			};
@@ -162,12 +214,20 @@
 			projectRoot = "";
 			targets = (
 				EB51E7FC3034844F00AEAB9F /* AlbionCraftersLodge */,
+				EBD2342D30B9A2B80014E25F /* AlbionCraftersLodgeTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		EB51E7FB3034844F00AEAB9F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EBD2342C30B9A2B80014E25F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -187,7 +247,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EBD2342A30B9A2B80014E25F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EBD2343330B9A2B80014E25F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EB51E7FC3034844F00AEAB9F /* AlbionCraftersLodge */;
+			targetProxy = EBD2343230B9A2B80014E25F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		EB51E8063034845000AEAB9F /* Debug */ = {
@@ -383,6 +458,50 @@
 			};
 			name = Release;
 		};
+		EBD2343430B9A2B80014E25F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = Q6K727HY3Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = farukerdemdereci.AlbionCraftersLodgeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlbionCraftersLodge.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AlbionCraftersLodge";
+			};
+			name = Debug;
+		};
+		EBD2343530B9A2B80014E25F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = Q6K727HY3Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = farukerdemdereci.AlbionCraftersLodgeTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlbionCraftersLodge.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AlbionCraftersLodge";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -400,6 +519,15 @@
 			buildConfigurations = (
 				EB51E8093034845000AEAB9F /* Debug */,
 				EB51E80A3034845000AEAB9F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EBD2343630B9A2B80014E25F /* Build configuration list for PBXNativeTarget "AlbionCraftersLodgeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EBD2343430B9A2B80014E25F /* Debug */,
+				EBD2343530B9A2B80014E25F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
