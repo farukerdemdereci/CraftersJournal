@@ -66,10 +66,10 @@ The testing approach includes:
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/opportunities.png" width="22%" />
-  <img src="screenshots/list.png" width="22%" />
-  <img src="screenshots/craft.png" width="22%" />
-  <img src="screenshots/settings.png" width="22%" />
+  <img src="Screenshots/opportunities.png" width="22%" />
+  <img src="Screenshots/list.png" width="22%" />
+  <img src="Screenshots/craft.png" width="22%" />
+  <img src="Screenshots/settings.png" width="22%" />
 </p>
 
 ## App Store
