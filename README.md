@@ -63,8 +63,6 @@ The testing approach includes:
 
 ## Screenshots
 
-## Screenshots
-
 <p align="center">
   <img src="Screenshots/opportunities.png" width="22%" />
   <img src="Screenshots/list.png" width="22%" />
