@@ -6,7 +6,7 @@
 //
 
 import Testing
-@testable import AlbionCraftersLodge
+@testable import CraftersJournal
 
 struct CraftCostCalculatorTests {
     private func makeResource(uniqueName: String, amount: Int) -> RequiredResource {

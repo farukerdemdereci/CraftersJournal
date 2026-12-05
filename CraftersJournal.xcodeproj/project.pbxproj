@@ -25,30 +25,30 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AlbionCraftersLodge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EB51E7FD3034844F00AEAB9F /* CraftersJournal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CraftersJournal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB52D73C3088F7540068C8D0 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		EB52D7403088FAA40068C8D0 /* ItemLocalizationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLocalizationService.swift; sourceTree = "<group>"; };
 		EB52D7423088FD0A0068C8D0 /* ItemLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemLanguage.swift; sourceTree = "<group>"; };
-		EBD2342E30B9A2B80014E25F /* AlbionCraftersLodgeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlbionCraftersLodgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EBD2342E30B9A2B80014E25F /* CraftersJournalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CraftersJournalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		EBABAB22306AF1980016E983 /* Exceptions for "AlbionCraftersLodge" folder in "AlbionCraftersLodge" target */ = {
+		EBABAB22306AF1980016E983 /* Exceptions for "CraftersJournal" folder in "CraftersJournal" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = EB51E7FC3034844F00AEAB9F /* AlbionCraftersLodge */;
+			target = EB51E7FC3034844F00AEAB9F /* CraftersJournal */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		EB51E7FF3034844F00AEAB9F /* AlbionCraftersLodge */ = {
+		EB51E7FF3034844F00AEAB9F /* CraftersJournal */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				EBABAB22306AF1980016E983 /* Exceptions for "AlbionCraftersLodge" folder in "AlbionCraftersLodge" target */,
+				EBABAB22306AF1980016E983 /* Exceptions for "CraftersJournal" folder in "CraftersJournal" target */,
 			);
-			path = AlbionCraftersLodge;
+			path = CraftersJournal;
 			sourceTree = "<group>";
 		};
 		EB52D7373088F3060068C8D0 /* Settings */ = {
@@ -61,9 +61,9 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		EBD2342F30B9A2B80014E25F /* AlbionCraftersLodgeTests */ = {
+		EBD2342F30B9A2B80014E25F /* CraftersJournalTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = AlbionCraftersLodgeTests;
+			path = CraftersJournalTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -96,8 +96,8 @@
 				EB52D73C3088F7540068C8D0 /* AppLanguage.swift */,
 				EB52D7373088F3060068C8D0 /* Settings */,
 				EB98CD9330700FE50051EF0A /* App */,
-				EB51E7FF3034844F00AEAB9F /* AlbionCraftersLodge */,
-				EBD2342F30B9A2B80014E25F /* AlbionCraftersLodgeTests */,
+				EB51E7FF3034844F00AEAB9F /* CraftersJournal */,
+				EBD2342F30B9A2B80014E25F /* CraftersJournalTests */,
 				EB51E7FE3034844F00AEAB9F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -105,8 +105,8 @@
 		EB51E7FE3034844F00AEAB9F /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */,
-				EBD2342E30B9A2B80014E25F /* AlbionCraftersLodgeTests.xctest */,
+				EB51E7FD3034844F00AEAB9F /* CraftersJournal.app */,
+				EBD2342E30B9A2B80014E25F /* CraftersJournalTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -114,9 +114,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		EB51E7FC3034844F00AEAB9F /* AlbionCraftersLodge */ = {
+		EB51E7FC3034844F00AEAB9F /* CraftersJournal */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EB51E8083034845000AEAB9F /* Build configuration list for PBXNativeTarget "AlbionCraftersLodge" */;
+			buildConfigurationList = EB51E8083034845000AEAB9F /* Build configuration list for PBXNativeTarget "CraftersJournal" */;
 			buildPhases = (
 				EB51E7F93034844F00AEAB9F /* Sources */,
 				EB51E7FA3034844F00AEAB9F /* Frameworks */,
@@ -127,22 +127,22 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				EB51E7FF3034844F00AEAB9F /* AlbionCraftersLodge */,
+				EB51E7FF3034844F00AEAB9F /* CraftersJournal */,
 				EB52D7373088F3060068C8D0 /* Settings */,
 				EB98CD9330700FE50051EF0A /* App */,
 			);
-			name = AlbionCraftersLodge;
+			name = CraftersJournal;
 			packageProductDependencies = (
 				EB98CD9D3072821D0051EF0A /* PostgREST */,
 				EB98CD9F3072821D0051EF0A /* Supabase */,
 			);
 			productName = AlbionCraftersLodge;
-			productReference = EB51E7FD3034844F00AEAB9F /* AlbionCraftersLodge.app */;
+			productReference = EB51E7FD3034844F00AEAB9F /* CraftersJournal.app */;
 			productType = "com.apple.product-type.application";
 		};
-		EBD2342D30B9A2B80014E25F /* AlbionCraftersLodgeTests */ = {
+		EBD2342D30B9A2B80014E25F /* CraftersJournalTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = EBD2343630B9A2B80014E25F /* Build configuration list for PBXNativeTarget "AlbionCraftersLodgeTests" */;
+			buildConfigurationList = EBD2343630B9A2B80014E25F /* Build configuration list for PBXNativeTarget "CraftersJournalTests" */;
 			buildPhases = (
 				EBD2342A30B9A2B80014E25F /* Sources */,
 				EBD2342B30B9A2B80014E25F /* Frameworks */,
@@ -154,13 +154,13 @@
 				EBD2343330B9A2B80014E25F /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				EBD2342F30B9A2B80014E25F /* AlbionCraftersLodgeTests */,
+				EBD2342F30B9A2B80014E25F /* CraftersJournalTests */,
 			);
-			name = AlbionCraftersLodgeTests;
+			name = CraftersJournalTests;
 			packageProductDependencies = (
 			);
 			productName = AlbionCraftersLodgeTests;
-			productReference = EBD2342E30B9A2B80014E25F /* AlbionCraftersLodgeTests.xctest */;
+			productReference = EBD2342E30B9A2B80014E25F /* CraftersJournalTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -182,7 +182,7 @@
 					};
 				};
 			};
-			buildConfigurationList = EB51E7F83034844F00AEAB9F /* Build configuration list for PBXProject "AlbionCraftersLodge" */;
+			buildConfigurationList = EB51E7F83034844F00AEAB9F /* Build configuration list for PBXProject "CraftersJournal" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -213,8 +213,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				EB51E7FC3034844F00AEAB9F /* AlbionCraftersLodge */,
-				EBD2342D30B9A2B80014E25F /* AlbionCraftersLodgeTests */,
+				EB51E7FC3034844F00AEAB9F /* CraftersJournal */,
+				EBD2342D30B9A2B80014E25F /* CraftersJournalTests */,
 			);
 		};
 /* End PBXProject section */
@@ -259,7 +259,7 @@
 /* Begin PBXTargetDependency section */
 		EBD2343330B9A2B80014E25F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = EB51E7FC3034844F00AEAB9F /* AlbionCraftersLodge */;
+			target = EB51E7FC3034844F00AEAB9F /* CraftersJournal */;
 			targetProxy = EBD2343230B9A2B80014E25F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -400,7 +400,7 @@
 				DEVELOPMENT_TEAM = Q6K727HY3Y;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = AlbionCraftersLodge/Info.plist;
+				INFOPLIST_FILE = CraftersJournal/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Crafter's Journal";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -434,7 +434,7 @@
 				DEVELOPMENT_TEAM = Q6K727HY3Y;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = AlbionCraftersLodge/Info.plist;
+				INFOPLIST_FILE = CraftersJournal/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Crafter's Journal";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -476,7 +476,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlbionCraftersLodge.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AlbionCraftersLodge";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CraftersJournal.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CraftersJournal";
 			};
 			name = Debug;
 		};
@@ -498,14 +498,14 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlbionCraftersLodge.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AlbionCraftersLodge";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CraftersJournal.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CraftersJournal";
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		EB51E7F83034844F00AEAB9F /* Build configuration list for PBXProject "AlbionCraftersLodge" */ = {
+		EB51E7F83034844F00AEAB9F /* Build configuration list for PBXProject "CraftersJournal" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EB51E8063034845000AEAB9F /* Debug */,
@@ -514,7 +514,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EB51E8083034845000AEAB9F /* Build configuration list for PBXNativeTarget "AlbionCraftersLodge" */ = {
+		EB51E8083034845000AEAB9F /* Build configuration list for PBXNativeTarget "CraftersJournal" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EB51E8093034845000AEAB9F /* Debug */,
@@ -523,7 +523,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		EBD2343630B9A2B80014E25F /* Build configuration list for PBXNativeTarget "AlbionCraftersLodgeTests" */ = {
+		EBD2343630B9A2B80014E25F /* Build configuration list for PBXNativeTarget "CraftersJournalTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				EBD2343430B9A2B80014E25F /* Debug */,

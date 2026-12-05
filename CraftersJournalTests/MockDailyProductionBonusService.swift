@@ -6,7 +6,7 @@
 //
 
 import Foundation
-@testable import AlbionCraftersLodge
+@testable import CraftersJournal
 
 struct MockDailyProductionBonusService: DailyProductionBonusServiceProtocol {
 

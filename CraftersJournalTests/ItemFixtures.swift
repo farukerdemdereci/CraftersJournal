@@ -6,7 +6,7 @@
 //
 
 import Foundation
-@testable import AlbionCraftersLodge
+@testable import CraftersJournal
 
 enum ItemFixtures { // Fixtures hazirlanmis ornek test verisidir.
 

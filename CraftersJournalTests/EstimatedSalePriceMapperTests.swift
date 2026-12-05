@@ -6,7 +6,7 @@
 //
 
 import Testing
-@testable import AlbionCraftersLodge
+@testable import CraftersJournal
 
 struct EstimatedSalePriceMapperTests {
 
