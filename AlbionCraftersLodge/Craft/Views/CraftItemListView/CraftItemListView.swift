@@ -10,476 +10,244 @@ import SwiftUI
 
 struct CraftItemListView: View {
 
-    // MARK: - Properties
+    // MARK: - Dependencies
+
     private let itemListService: ItemListServiceProtocol
+    private let marketDataRepository: CraftItemMarketDataRepositoryProtocol
+    private let opportunityCacheService: OpportunityCacheServiceProtocol
+
+    // MARK: - Properties
+
     let viewModel: CraftItemListViewModel
     let selectedServer: AlbionServer
 
-
     // MARK: - State
 
-    @State
-    private var searchText = ""
-
-    @FocusState
-    private var isSearchFocused: Bool
-
+    @State private var searchText = ""
+    @FocusState private var isSearchFocused: Bool
 
     // MARK: - Init
 
     init(
         itemListService: ItemListServiceProtocol,
+        marketDataRepository: CraftItemMarketDataRepositoryProtocol,
+        opportunityCacheService: OpportunityCacheServiceProtocol,
         viewModel: CraftItemListViewModel,
         selectedServer: AlbionServer
     ) {
         self.itemListService = itemListService
+        self.marketDataRepository = marketDataRepository
+        self.opportunityCacheService = opportunityCacheService
         self.viewModel = viewModel
         self.selectedServer = selectedServer
     }
 
-
     // MARK: - Body
 
     var body: some View {
-
         NavigationStack {
-
             GeometryReader { geometry in
-
                 ZStack {
-
                     background
 
-
-                    VStack(
-                        spacing: 0
-                    ) {
-
+                    VStack(spacing: 0) {
                         header
-
                         searchBar
-
 
                         contentSection
                             .frame(
-                                maxWidth:
-                                    .infinity,
-
-                                maxHeight:
-                                    .infinity
+                                maxWidth: .infinity,
+                                maxHeight: .infinity
                             )
-                            .padding(
-                                .top,
-                                6
-                            )
+                            .padding(.top, 6)
                     }
-                    .padding(
-                        .top,
-                        geometry.safeAreaInsets.top + 10
-                    )
+                    .padding(.top, geometry.safeAreaInsets.top + 10)
                 }
-                .ignoresSafeArea(
-                    edges:
-                        .top
-                )
+                .ignoresSafeArea(edges: .top)
             }
-            .toolbar(
-                .hidden,
-                for:
-                    .navigationBar
-            )
+            .toolbar(.hidden, for: .navigationBar)
             .task {
-
-                if case .idle =
-                    viewModel.viewState {
-
+                if case .idle = viewModel.viewState {
                     viewModel.loadItems()
                 }
             }
         }
     }
 
-
     // MARK: - Background
 
-    private var background:
-        some View {
-
-        Image(
-            "craft"
-        )
-        .resizable()
-        .ignoresSafeArea()
-        .contentShape(
-            Rectangle()
-        )
-        .onTapGesture {
-
-            isSearchFocused =
-                false
-        }
+    private var background: some View {
+        Image("craft")
+            .resizable()
+            .ignoresSafeArea()
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isSearchFocused = false
+            }
     }
-
 
     // MARK: - Header
 
-    private var header:
-        some View {
-
+    private var header: some View {
         HStack {
-
-            Text(
-                "Craft"
-            )
-            .font(
-                .system(
-                    size:
-                        38,
-
-                    weight:
-                        .bold,
-
-                    design:
-                        .serif
-                )
-            )
-            .foregroundStyle(
-                AppColors.textColor
-            )
-
+            Text("Craft")
+                .font(.system(size: 38, weight: .bold, design: .serif))
+                .foregroundStyle(AppColors.textColor)
 
             Spacer()
         }
         .padding()
-        .contentShape(
-            Rectangle()
-        )
+        .contentShape(Rectangle())
         .onTapGesture {
-
-            isSearchFocused =
-                false
+            isSearchFocused = false
         }
     }
-
 
     // MARK: - Search
 
-    private var searchBar:
-        some View {
+    private var searchBar: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(AppColors.textColor.opacity(0.80))
 
-        VStack(
-            spacing: 8
-        ) {
-
-            HStack(
-                spacing: 10
-            ) {
-
-                Image(
-                    systemName:
-                        "magnifyingglass"
-                )
-                .font(
-                    .system(
-                        size:
-                            20,
-
-                        weight:
-                            .medium
-                    )
-                )
-                .foregroundStyle(
-                    AppColors
-                        .textColor
-                        .opacity(
-                            0.80
-                        )
-                )
-
-
-                TextField(
-                    "",
-                    text:
-                        $searchText,
-
-                    prompt:
-                        Text(
-                            "Find a recipe..."
-                        )
-                        .foregroundStyle(
-                            AppColors
-                                .textColor
-                                .opacity(
-                                    0.75
-                                )
-                        )
-                )
-                .font(
-                    .system(
-                        size:
-                            20,
-
-                        weight:
-                            .regular,
-
-                        design:
-                            .serif
-                    )
-                )
-                .foregroundStyle(
-                    AppColors.textColor
-                )
-                .textInputAutocapitalization(
-                    .never
-                )
-                .autocorrectionDisabled()
-                .focused(
-                    $isSearchFocused
-                )
-
+                searchField
 
                 if !searchText.isEmpty {
-
-                    Button {
-
-                        searchText =
-                            ""
-
-                    } label: {
-
-                        Image(
-                            systemName:
-                                "xmark"
-                        )
-                        .font(
-                            .system(
-                                size:
-                                    14,
-
-                                weight:
-                                    .semibold
-                            )
-                        )
-                        .foregroundStyle(
-                            AppColors
-                                .textColor
-                                .opacity(
-                                    0.60
-                                )
-                        )
-                    }
-                    .buttonStyle(
-                        .plain
-                    )
+                    clearSearchButton
                 }
             }
-            .frame(
-                height:
-                    32
-            )
-
+            .frame(height: 32)
 
             ParchmentDivider()
         }
-        .padding(
-            .horizontal,
-            24
-        )
+        .padding(.horizontal, 24)
     }
 
+    private var searchField: some View {
+        TextField(
+            "",
+            text: $searchText,
+            prompt: Text("Find a recipe...")
+                .foregroundStyle(AppColors.textColor.opacity(0.75))
+        )
+        .font(.system(size: 20, weight: .regular, design: .serif))
+        .foregroundStyle(AppColors.textColor)
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        .focused($isSearchFocused)
+    }
+
+    private var clearSearchButton: some View {
+        Button {
+            searchText = ""
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(AppColors.textColor.opacity(0.60))
+        }
+        .buttonStyle(.plain)
+    }
 
     // MARK: - Content
 
     @ViewBuilder
-    private var contentSection:
-        some View {
-
+    private var contentSection: some View {
         switch viewModel.viewState {
-
         case .idle:
-
             Spacer()
 
-
         case .loading:
-
-            LoadingStateView(
-                text:
-                    "Loading items..."
-            )
-
+            LoadingStateView(text: "Loading items...")
 
         case .loaded:
-
             if filteredVariants.isEmpty {
-
                 EmptyStateView(
-                    systemImage:
-                        "magnifyingglass",
-
-                    title:
-                        "No Recipes Found",
-
-                    message:
-                        "Try searching for another item."
+                    systemImage: "magnifyingglass",
+                    title: "No Recipes Found",
+                    message: "Try searching for another item."
                 )
-
             } else {
-
                 itemList
             }
 
-
-        case .error(
-            let message
-        ):
-
+        case .error(let message):
             ErrorStateView(
-                title:
-                    "Something Went Wrong",
-
-                message:
-                    message,
-
+                title: "Something Went Wrong",
+                message: message,
                 onRetry: {
-
                     viewModel.loadItems()
                 }
             )
         }
     }
 
-
     // MARK: - Item List
 
-    private var itemList:
-        some View {
-
+    private var itemList: some View {
         ScrollView {
-
-            LazyVStack(
-                spacing: 0
-            ) {
-
-                ForEach(
-                    filteredVariants,
-                    id:
-                        \.uniqueName
-                ) { variant in
-
+            LazyVStack(spacing: 0) {
+                ForEach(filteredVariants, id: \.uniqueName) { variant in
                     NavigationLink {
-
-                        CraftItemDetailView(
-                            viewModel:
-                                CraftItemDetailViewModel(
-                                    server:
-                                        selectedServer,
-
-                                    variant:
-                                        variant, itemListService: itemListService
-                                )
-                        )
-
+                        craftDetailView(for: variant)
                     } label: {
-
-                        CraftItemRowView(
-                            variant:
-                                variant
-                        )
+                        CraftItemRowView(variant: variant)
                     }
-                    .buttonStyle(
-                        .plain
-                    )
-
+                    .buttonStyle(.plain)
 
                     ParchmentDivider()
-                        .padding(
-                            .horizontal,
-                            24
-                        )
+                        .padding(.horizontal, 24)
                 }
             }
         }
-        .padding(
-            .bottom,
-            34
-        )
-        .padding(
-            .top,
-            32
-        )
-        .scrollDismissesKeyboard(
-            .interactively
-        )
-        .scrollIndicators(
-            .hidden
-        )
+        .padding(.bottom, 34)
+        .padding(.top, 32)
+        .scrollDismissesKeyboard(.interactively)
+        .scrollIndicators(.hidden)
         .background {
-
             cardBackground
         }
-        .contentShape(
-            Rectangle()
-        )
+        .contentShape(Rectangle())
         .simultaneousGesture(
-
-            TapGesture()
-                .onEnded {
-
-                    isSearchFocused =
-                        false
-                }
+            TapGesture().onEnded {
+                isSearchFocused = false
+            }
         )
-        .padding(
-            .horizontal,
-            10
-        )
+        .padding(.horizontal, 10)
     }
 
+    // MARK: - Navigation
+
+    private func craftDetailView(for variant: ItemVariant) -> some View {
+        CraftItemDetailView(
+            viewModel: CraftItemDetailViewModel(
+                server: selectedServer,
+                variant: variant,
+                itemListService: itemListService,
+                marketDataRepository: marketDataRepository,
+                opportunityCacheService: opportunityCacheService
+            )
+        )
+    }
 
     // MARK: - Filtering
 
-    private var filteredVariants:
-        [ItemVariant] {
-
-        guard
-            !searchText.isEmpty
-        else {
-
-            return viewModel
-                .variants
+    private var filteredVariants: [ItemVariant] {
+        guard !searchText.isEmpty else {
+            return viewModel.variants
         }
 
-
-        return viewModel
-            .variants
-            .filter { variant in
-
-                variant
-                    .displayName
-                    .localizedCaseInsensitiveContains(
-                        searchText
-                    )
-
-                ||
-
-                variant
-                    .uniqueName
-                    .localizedCaseInsensitiveContains(
-                        searchText
-                    )
-            }
+        return viewModel.variants.filter { variant in
+            variant.displayName.localizedCaseInsensitiveContains(searchText)
+            || variant.uniqueName.localizedCaseInsensitiveContains(searchText)
+        }
     }
-
 
     // MARK: - Card Background
 
-    private var cardBackground:
-        some View {
-
-        Image(
-            "parchment_card_5"
-        )
-        .resizable()
+    private var cardBackground: some View {
+        Image("parchment_card_5")
+            .resizable()
     }
 }

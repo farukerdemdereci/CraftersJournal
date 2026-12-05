@@ -7,25 +7,8 @@
 
 import Foundation
 
-
-protocol CraftItemMarketDataRepositoryProtocol {
-
-    func fetchMarketData(
-        server: String,
-        itemUniqueName: String,
-        resourceUniqueNames: [String]
-    ) async throws -> CraftItemMarketData
-}
-
-
 final class CraftItemMarketDataRepository:
     CraftItemMarketDataRepositoryProtocol {
-
-    // MARK: - Shared
-
-    static let shared =
-        CraftItemMarketDataRepository()
-
 
     // MARK: - Dependencies
 

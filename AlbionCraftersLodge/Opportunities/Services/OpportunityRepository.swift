@@ -7,289 +7,155 @@
 
 import Foundation
 
-
-struct OpportunityRepository {
+struct OpportunityRepository: OpportunityRepositoryProtocol {
 
     // MARK: - Dependencies
 
-    private let service:
-        SupabaseOpportunityService
-
-    private let cacheService:
-        OpportunityCacheService
-
+    private let service: OpportunityServiceProtocol
+    private let cacheService: OpportunityCacheServiceProtocol
 
     // MARK: - Init
 
     init(
-        service: SupabaseOpportunityService,
-        cacheService: OpportunityCacheService
+        service: OpportunityServiceProtocol,
+        cacheService: OpportunityCacheServiceProtocol
     ) {
-
-        self.service =
-            service
-
-        self.cacheService =
-            cacheService
+        self.service = service
+        self.cacheService = cacheService
     }
-
 
     // MARK: - Public Methods
 
     func getOpportunities(
         server: AlbionServer
-    ) async throws
-        -> OpportunityRepositoryData {
+    ) async throws -> OpportunityRepositoryData {
 
-        let localCache =
-            cacheService.load(
-                server:
-                    server
-            )
+        try Task.checkCancellation()
 
+        let cachedEntry = await cacheService.load(server: server)
 
-        // ---------------------------------------------
-        // Remote generation version
-        // ---------------------------------------------
-
-        let remoteGeneratedAt:
-            String
-
+        let localCache = cachedEntry.flatMap { entry in
+            entry.opportunities.count == entry.rowCount
+                ? entry
+                : nil
+        }
 
         do {
+            try Task.checkCancellation()
 
-            guard
-                let generatedAt =
-                    try await service
-                        .fetchGeneratedAt(
-                            server:
-                                server
-                        )
-            else {
+            guard let remoteGeneratedAt = try await service.fetchGeneratedAt(
+                server: server
+            ) else {
+                throw OpportunityRepositoryError.remoteDataUnavailable
+            }
 
-                if let localCache {
+            try Task.checkCancellation()
 
-                    print(
-                        "OPPORTUNITY REMOTE VERSION MISSING - USING LOCAL CACHE"
-                    )
+            // MARK: - Cache Hit
 
+            if let localCache,
+               localCache.generatedAt == remoteGeneratedAt {
 
-                    return repositoryData(
-                        from:
-                            localCache
-                    )
+                #if DEBUG
+                print("OPPORTUNITY CACHE VERSION MATCH:", server.rawValue)
+                #endif
+
+                return repositoryData(from: localCache)
+            }
+
+            // MARK: - Remote Fetch
+
+            let remoteData = try await service.fetchOpportunityData(
+                server: server,
+                expectedGeneratedAt: remoteGeneratedAt
+            )
+
+            try Task.checkCancellation()
+
+            guard !remoteData.opportunities.isEmpty else {
+                throw OpportunityRepositoryError.remoteDataUnavailable
+            }
+
+            // MARK: - Cache Save
+
+            do {
+                try await cacheService.save(
+                    generatedAt: remoteGeneratedAt,
+                    rowCount: remoteData.opportunities.count,
+                    opportunities: remoteData.opportunities,
+                    itemUniqueNamesByID: remoteData.itemUniqueNamesByID,
+                    server: server
+                )
+            } catch {
+                try Task.checkCancellation()
+
+                if error is CancellationError {
+                    throw error
                 }
 
-
-                throw OpportunityRepositoryError
-                    .remoteDataUnavailable
+                #if DEBUG
+                print("CACHE SAVE FAILED:", error.localizedDescription)
+                #endif
             }
 
-
-            remoteGeneratedAt =
-                generatedAt
-
-        } catch {
-
-            if let localCache {
-
-                print(
-                    "OPPORTUNITY VERSION FETCH FAILED - USING LOCAL CACHE"
-                )
-
-
-                return repositoryData(
-                    from:
-                        localCache
-                )
-            }
-
-
-            throw error
-        }
-
-
-        print(
-            "OPPORTUNITY REMOTE SERVER:",
-            server.rawValue
-        )
-
-
-        print(
-            "OPPORTUNITY REMOTE VERSION:",
-            remoteGeneratedAt
-        )
-
-
-        // ---------------------------------------------
-        // Local cache hâlâ güncel
-        // ---------------------------------------------
-
-        if let localCache,
-           localCache.generatedAt ==
-                remoteGeneratedAt,
-           localCache.opportunities.count ==
-                localCache.rowCount {
-
-            print(
-                "OPPORTUNITY CACHE VERSION MATCH:",
-                server.rawValue
-            )
-
-
-            return repositoryData(
-                from:
-                    localCache
-            )
-        }
-
-
-        // ---------------------------------------------
-        // Backend değişmiş -> fresh fetch
-        // ---------------------------------------------
-
-        print(
-            "OPPORTUNITY CACHE VERSION CHANGED:",
-            server.rawValue
-        )
-
-
-        do {
-
-            let remoteData =
-                try await service
-                    .fetchOpportunityData(
-                        server:
-                            server,
-
-                        expectedGeneratedAt:
-                            remoteGeneratedAt
-                    )
-
-
-            let opportunities =
-                remoteData
-                    .opportunities
-
-
-            let itemUniqueNamesByID =
-                remoteData
-                    .itemUniqueNamesByID
-
-
-            guard
-                !opportunities.isEmpty
-            else {
-
-                throw OpportunityRepositoryError
-                    .remoteDataUnavailable
-            }
-
-
-            // ---------------------------------------------
-            // Yeni local cache
-            // ---------------------------------------------
-
-            try cacheService.save(
-                generatedAt:
-                    remoteGeneratedAt,
-
-                rowCount:
-                    opportunities.count,
-
-                opportunities:
-                    opportunities,
-
-                itemUniqueNamesByID:
-                    itemUniqueNamesByID,
-
-                server:
-                    server
-            )
-
+            try Task.checkCancellation()
 
             return OpportunityRepositoryData(
-                opportunities:
-                    opportunities,
-
-                itemUniqueNamesByID:
-                    itemUniqueNamesByID
+                opportunities: remoteData.opportunities,
+                itemUniqueNamesByID: remoteData.itemUniqueNamesByID
             )
 
         } catch {
+            try Task.checkCancellation()
 
-            // Download sırasında generation değişmiş
-            // veya network problemi olmuş olabilir.
-            // Eski cache'i göstermek daha güvenli.
-
-            if let localCache {
-
-                print(
-                    "OPPORTUNITY REFRESH FAILED - USING LOCAL CACHE:",
-                    server.rawValue,
-                    error.localizedDescription
-                )
-
-
-                return repositoryData(
-                    from:
-                        localCache
-                )
+            if error is CancellationError ||
+                (error as? URLError)?.code == .cancelled {
+                throw error
             }
 
+            // MARK: - Offline Fallback
+
+            if let localCache {
+                #if DEBUG
+                print("USING LOCAL CACHE:", error.localizedDescription)
+                #endif
+
+                return repositoryData(from: localCache)
+            }
 
             throw error
         }
     }
-
 
     // MARK: - Private Methods
 
     private func repositoryData(
-        from cache:
-            OpportunityCacheEntry
+        from cache: OpportunityCacheEntry
     ) -> OpportunityRepositoryData {
-
         OpportunityRepositoryData(
-            opportunities:
-                cache.opportunities,
-
-            itemUniqueNamesByID:
-                cache.itemUniqueNamesByID
+            opportunities: cache.opportunities,
+            itemUniqueNamesByID: cache.itemUniqueNamesByID
         )
     }
 }
 
-
 // MARK: - Repository Data
 
 struct OpportunityRepositoryData {
-
-    let opportunities:
-        [Opportunity]
-
-    let itemUniqueNamesByID:
-        [String: String]
+    let opportunities: [Opportunity]
+    let itemUniqueNamesByID: [String: String]
 }
-
 
 // MARK: - Errors
 
-enum OpportunityRepositoryError:
-    LocalizedError {
+enum OpportunityRepositoryError: LocalizedError {
 
     case remoteDataUnavailable
 
-
-    var errorDescription:
-        String? {
-
+    var errorDescription: String? {
         switch self {
-
         case .remoteDataUnavailable:
-
-            return
-                "Opportunity data is not available."
+            return "Opportunity data is not available."
         }
     }
 }

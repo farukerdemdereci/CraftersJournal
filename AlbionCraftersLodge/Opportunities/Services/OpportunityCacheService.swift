@@ -1,58 +1,43 @@
+//
+//  OpportunityCacheService.swift
+//  AlbionCraftersLodge
+//
+//  Created by Faruk on 5.12.2026.
+//
+
 import Foundation
 
+// MARK: - Cache Entry
 
 struct OpportunityCacheEntry {
 
-    let generatedAt:
-        String
-
-    let rowCount:
-        Int
-
-    let opportunities:
-        [Opportunity]
-
-    let itemUniqueNamesByID:
-        [String: String]
+    let generatedAt: String
+    let rowCount: Int
+    let opportunities: [Opportunity]
+    let itemUniqueNamesByID: [String: String]
 }
 
+// MARK: - Sale Snapshot
 
-struct OpportunitySaleSnapshot {
+struct OpportunitySaleSnapshot: Sendable {
 
-    let salePrice:
-        Double
-
-    let saleCityID:
-        Int?
-
-    let salePriceHistoryDays:
-        Int?
-
-    let salePrices:
-        [OpportunitySaleCityPrice]
+    let salePrice: Double
+    let saleCityID: Int?
+    let salePriceHistoryDays: Int?
+    let salePrices: [OpportunitySaleCityPrice]
 }
 
+// MARK: - Cache Service
 
-actor OpportunityCacheService {
-
-    // MARK: - Shared
-
-    static let shared =
-        OpportunityCacheService()
-
+actor OpportunityCacheService: OpportunityCacheServiceProtocol {
 
     // MARK: - Constants
 
-    private let schemaVersion =
-        2
-
+    private let schemaVersion = 2
 
     // MARK: - Memory Cache
 
-    private var memoryEntries:
-        [String: OpportunityCacheEntry] =
-        [:]
-
+    private var memoryEntries: [String: OpportunityCacheEntry] = [:]
 
     // MARK: - Load
 
@@ -60,169 +45,87 @@ actor OpportunityCacheService {
         server: AlbionServer
     ) -> OpportunityCacheEntry? {
 
-        let key =
-            server.rawValue
+        let key = server.rawValue
 
+        if let entry = memoryEntries[key] {
 
-        if let entry =
-            memoryEntries[
-                key
-            ]
-        {
-
-            print(
-                "OPPORTUNITY LOCAL CACHE HIT:",
-                entry.rowCount
-            )
-
-            print(
-                "OPPORTUNITY LOCAL VERSION:",
-                entry.generatedAt
-            )
-
+            #if DEBUG
+            print("OPPORTUNITY MEMORY CACHE HIT:", entry.rowCount)
+            print("OPPORTUNITY LOCAL VERSION:", entry.generatedAt)
+            #endif
 
             return entry
         }
 
+        guard let fileURL = try? cacheURL(server: server),
+              FileManager.default.fileExists(atPath: fileURL.path) else {
 
-        let fileURL =
-            cacheURL(
-                server:
-                    server
-            )
-
-
-        guard
-            FileManager.default
-                .fileExists(
-                    atPath:
-                        fileURL.path
-                )
-        else {
-
-            print(
-                "OPPORTUNITY LOCAL CACHE MISS"
-            )
+            #if DEBUG
+            print("OPPORTUNITY LOCAL CACHE MISS")
+            #endif
 
             return nil
         }
 
-
         do {
+            let data = try Data(contentsOf: fileURL)
 
-            let data =
-                try Data(
-                    contentsOf:
-                        fileURL
-                )
+            let payload = try JSONDecoder().decode(
+                OpportunityCachePayload.self,
+                from: data
+            )
 
+            guard payload.schemaVersion == schemaVersion else {
 
-            let payload =
-                try JSONDecoder()
-                    .decode(
-                        OpportunityCachePayload.self,
-                        from:
-                            data
-                    )
+                try? FileManager.default.removeItem(at: fileURL)
 
-
-            guard
-                payload.schemaVersion ==
-                schemaVersion
-            else {
-
-                try? FileManager.default
-                    .removeItem(
-                        at:
-                            fileURL
-                    )
-
-
-                print(
-                    "OPPORTUNITY CACHE SCHEMA CHANGED"
-                )
-
+                #if DEBUG
+                print("OPPORTUNITY CACHE SCHEMA CHANGED")
+                #endif
 
                 return nil
             }
 
+            guard payload.rowCount == payload.opportunities.count else {
 
-            guard
-                payload.rowCount ==
-                payload.opportunities.count
-            else {
+                try? FileManager.default.removeItem(at: fileURL)
 
-                try? FileManager.default
-                    .removeItem(
-                        at:
-                            fileURL
-                    )
-
-
-                print(
-                    "OPPORTUNITY CACHE INVALID ROW COUNT"
-                )
-
+                #if DEBUG
+                print("OPPORTUNITY CACHE INVALID ROW COUNT")
+                #endif
 
                 return nil
             }
 
-
-            let entry =
-                OpportunityCacheEntry(
-                    generatedAt:
-                        payload.generatedAt,
-
-                    rowCount:
-                        payload.rowCount,
-
-                    opportunities:
-                        payload.opportunities,
-
-                    itemUniqueNamesByID:
-                        payload.itemUniqueNamesByID
-                )
-
-
-            memoryEntries[
-                key
-            ] =
-                entry
-
-
-            print(
-                "OPPORTUNITY LOCAL CACHE HIT:",
-                entry.rowCount
+            let entry = OpportunityCacheEntry(
+                generatedAt: payload.generatedAt,
+                rowCount: payload.rowCount,
+                opportunities: payload.opportunities,
+                itemUniqueNamesByID: payload.itemUniqueNamesByID
             )
 
+            memoryEntries[key] = entry
 
-            print(
-                "OPPORTUNITY LOCAL VERSION:",
-                entry.generatedAt
-            )
-
+            #if DEBUG
+            print("OPPORTUNITY DISK CACHE HIT:", entry.rowCount)
+            print("OPPORTUNITY LOCAL VERSION:", entry.generatedAt)
+            #endif
 
             return entry
 
         } catch {
+            try? FileManager.default.removeItem(at: fileURL)
 
-            try? FileManager.default
-                .removeItem(
-                    at:
-                        fileURL
-                )
-
-
+            #if DEBUG
             print(
                 "OPPORTUNITY LOCAL CACHE ERROR:",
                 error.localizedDescription
             )
-
+            #endif
 
             return nil
         }
     }
-
 
     // MARK: - Save
 
@@ -234,81 +137,40 @@ actor OpportunityCacheService {
         server: AlbionServer
     ) throws {
 
-        let payload =
-            OpportunityCachePayload(
-                schemaVersion:
-                    schemaVersion,
+        let entry = OpportunityCacheEntry(
+            generatedAt: generatedAt,
+            rowCount: rowCount,
+            opportunities: opportunities,
+            itemUniqueNamesByID: itemUniqueNamesByID
+        )
 
-                generatedAt:
-                    generatedAt,
+        memoryEntries[server.rawValue] = entry
 
-                rowCount:
-                    rowCount,
+        let payload = OpportunityCachePayload(
+            schemaVersion: schemaVersion,
+            generatedAt: generatedAt,
+            rowCount: rowCount,
+            opportunities: opportunities,
+            itemUniqueNamesByID: itemUniqueNamesByID
+        )
 
-                opportunities:
-                    opportunities,
+        let data = try JSONEncoder().encode(payload)
+        let fileURL = try cacheURL(server: server)
 
-                itemUniqueNamesByID:
-                    itemUniqueNamesByID
-            )
-
-
-        let data =
-            try JSONEncoder()
-                .encode(
-                    payload
-                )
-
-
-        let fileURL =
-            cacheURL(
-                server:
-                    server
-            )
-
-
-        try createDirectoryIfNeeded()
-
+        try createDirectoryIfNeeded(
+            at: fileURL.deletingLastPathComponent()
+        )
 
         try data.write(
-            to:
-                fileURL,
-
-            options:
-                .atomic
+            to: fileURL,
+            options: .atomic
         )
 
-
-        memoryEntries[
-            server.rawValue
-        ] =
-            OpportunityCacheEntry(
-                generatedAt:
-                    generatedAt,
-
-                rowCount:
-                    rowCount,
-
-                opportunities:
-                    opportunities,
-
-                itemUniqueNamesByID:
-                    itemUniqueNamesByID
-            )
-
-
-        print(
-            "OPPORTUNITY LOCAL CACHE SAVED:",
-            opportunities.count
-        )
-
-
-        print(
-            "OPPORTUNITY LOCAL VERSION SAVED:",
-            generatedAt
-        )
+        #if DEBUG
+        print("OPPORTUNITY LOCAL CACHE SAVED:", opportunities.count)
+        print("OPPORTUNITY LOCAL VERSION SAVED:", generatedAt)
+        #endif
     }
-
 
     // MARK: - Sale Snapshot
 
@@ -317,184 +179,103 @@ actor OpportunityCacheService {
         itemUniqueName: String
     ) -> OpportunitySaleSnapshot? {
 
-        guard
-            let entry =
-                load(
-                    server:
-                        server
-                )
-        else {
+        guard let entry = load(server: server) else {
 
-            print(
-                "OPPORTUNITY SALE CACHE MISS:",
-                itemUniqueName
-            )
+            #if DEBUG
+            print("OPPORTUNITY SALE CACHE MISS:", itemUniqueName)
+            #endif
 
             return nil
         }
 
+        guard let itemID = entry.itemUniqueNamesByID.first(
+            where: { $0.value == itemUniqueName }
+        )?.key else {
 
-        guard
-            let itemID =
-                entry
-                    .itemUniqueNamesByID
-                    .first(
-                        where: {
-                            $0.value ==
-                                itemUniqueName
-                        }
-                    )?
-                    .key
-        else {
-
-            print(
-                "OPPORTUNITY SALE ITEM NOT FOUND:",
-                itemUniqueName
-            )
+            #if DEBUG
+            print("OPPORTUNITY SALE ITEM NOT FOUND:", itemUniqueName)
+            #endif
 
             return nil
         }
 
+        guard let opportunity = entry.opportunities.first(
+            where: { $0.id == itemID }
+        ) else {
 
-        guard
-            let opportunity =
-                entry
-                    .opportunities
-                    .first(
-                        where: {
-                            $0.id ==
-                                itemID
-                        }
-                    )
-        else {
-
-            print(
-                "OPPORTUNITY SALE DATA NOT FOUND:",
-                itemUniqueName
-            )
+            #if DEBUG
+            print("OPPORTUNITY SALE DATA NOT FOUND:", itemUniqueName)
+            #endif
 
             return nil
         }
 
-
-        print(
-            "OPPORTUNITY SALE CACHE HIT:",
-            itemUniqueName
-        )
-
+        #if DEBUG
+        print("OPPORTUNITY SALE CACHE HIT:", itemUniqueName)
+        #endif
 
         return OpportunitySaleSnapshot(
-            salePrice:
-                opportunity.salePrice,
-
-            saleCityID:
-                opportunity.saleCityID,
-
-            salePriceHistoryDays:
-                opportunity.salePriceHistoryDays,
-
-            salePrices:
-                opportunity.salePrices
+            salePrice: opportunity.salePrice,
+            saleCityID: opportunity.saleCityID,
+            salePriceHistoryDays: opportunity.salePriceHistoryDays,
+            salePrices: opportunity.salePrices
         )
     }
-
 
     // MARK: - Clear
 
-    func clear(
-        server: AlbionServer
-    ) {
+    func clear(server: AlbionServer) {
 
-        memoryEntries.removeValue(
-            forKey:
-                server.rawValue
-        )
+        memoryEntries.removeValue(forKey: server.rawValue)
 
+        guard let fileURL = try? cacheURL(server: server) else {
+            return
+        }
 
-        let fileURL =
-            cacheURL(
-                server:
-                    server
-            )
-
-
-        try? FileManager.default
-            .removeItem(
-                at:
-                    fileURL
-            )
+        try? FileManager.default.removeItem(at: fileURL)
     }
 
-
-    // MARK: - File
+    // MARK: - File Management
 
     private func cacheURL(
         server: AlbionServer
-    ) -> URL {
+    ) throws -> URL {
 
-        cacheDirectory
+        guard let applicationSupport = FileManager.default.urls(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask
+        ).first else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+
+        return applicationSupport
+            .appendingPathComponent(
+                "OpportunityCache",
+                isDirectory: true
+            )
             .appendingPathComponent(
                 "opportunities_\(server.rawValue.lowercased()).json"
             )
     }
 
+    private func createDirectoryIfNeeded(
+        at directory: URL
+    ) throws {
 
-    private var cacheDirectory:
-        URL {
-
-        let applicationSupport =
-            FileManager.default
-                .urls(
-                    for:
-                        .applicationSupportDirectory,
-
-                    in:
-                        .userDomainMask
-                )
-                .first!
-
-
-        return applicationSupport
-            .appendingPathComponent(
-                "OpportunityCache",
-                isDirectory:
-                    true
-            )
-    }
-
-
-    private func createDirectoryIfNeeded()
-        throws {
-
-        try FileManager.default
-            .createDirectory(
-                at:
-                    cacheDirectory,
-
-                withIntermediateDirectories:
-                    true
-            )
+        try FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true
+        )
     }
 }
 
+// MARK: - Cache Payload
 
-// MARK: - Payload
+private struct OpportunityCachePayload: Codable {
 
-private struct OpportunityCachePayload:
-    Codable {
-
-    let schemaVersion:
-        Int
-
-    let generatedAt:
-        String
-
-    let rowCount:
-        Int
-
-    let opportunities:
-        [Opportunity]
-
-    let itemUniqueNamesByID:
-        [String: String]
+    let schemaVersion: Int
+    let generatedAt: String
+    let rowCount: Int
+    let opportunities: [Opportunity]
+    let itemUniqueNamesByID: [String: String]
 }

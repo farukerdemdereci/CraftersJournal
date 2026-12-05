@@ -13,24 +13,20 @@ struct CraftItemListViewModelTests {
 
     @Test
     func initialVariantsShouldBeEmpty() {
-        // Arrange
         let service = MockItemListService(
             result: .failure(ItemListServiceError.fileNotFound)
         )
 
-        // Act
         let viewModel = CraftItemListViewModel(
             itemListService: service
         )
 
-        // Assert
         #expect(viewModel.variants.isEmpty)
         #expect(viewModel.viewState == .idle)
     }
     
     @Test
     func loadItemsFailureShouldSetErrorState() {
-        // Arrange
         let service = MockItemListService(
             result: .failure(ItemListServiceError.fileNotFound)
         )
@@ -39,10 +35,8 @@ struct CraftItemListViewModelTests {
             itemListService: service
         )
 
-        // Act
         viewModel.loadItems()
 
-        // Assert
         #expect(viewModel.variants.isEmpty)
 
         if case .error(let message) = viewModel.viewState {
