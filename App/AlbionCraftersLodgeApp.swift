@@ -10,75 +10,75 @@ import SwiftUI
 @main
 struct AlbionCraftersLodgeApp: App {
 
-    @State
-    private var selectedServer =
-        ServerPreferences.shared.selectedServer()
+    // MARK: - Dependencies
 
-    @State
-    private var selectedTab:
-        MainTab = .opportunities
+    private let itemListService = ItemListService()
+    private let marketDataRepository = CraftItemMarketDataRepository()
+    private let dailyProductionBonusService = SupabaseDailyProductionBonusService()
+
+    private let opportunityCacheService: OpportunityCacheService
+    private let opportunityRepository: OpportunityRepository
+
+    // MARK: - State
+
+    @State private var selectedServer = ServerPreferences.shared.selectedServer()
+    @State private var selectedTab: MainTab = .opportunities
 
     @AppStorage("selectedLanguage")
-    private var selectedLanguage =
-        AppLanguage.system.rawValue
+    private var selectedLanguage = AppLanguage.system.rawValue
 
+    // MARK: - Init
 
-    private var appLanguage: AppLanguage {
+    init() {
+        let cacheService = OpportunityCacheService()
 
-        AppLanguage(
-            rawValue: selectedLanguage
-        ) ?? .system
+        self.opportunityCacheService = cacheService
+
+        self.opportunityRepository = OpportunityRepository(
+            service: SupabaseOpportunityService(),
+            cacheService: cacheService
+        )
     }
 
+    // MARK: - Computed Properties
+
+    private var appLanguage: AppLanguage {
+        AppLanguage(rawValue: selectedLanguage) ?? .system
+    }
+
+    // MARK: - Body
 
     var body: some Scene {
-
         WindowGroup {
-
             Group {
-
                 if let selectedServer {
-
                     MainTabView(
-                        selectedServer:
-                            selectedServer,
-                        selectedTab:
-                            $selectedTab,
+                        selectedServer: selectedServer,
+                        selectedTab: $selectedTab,
                         onServerChange: { server in
-
-                            ServerPreferences
-                                .shared
-                                .save(
-                                    server: server
-                                )
-
-                            self.selectedServer =
-                                server
-                        }
+                            changeServer(server)
+                        },
+                        itemListService: itemListService,
+                        marketDataRepository: marketDataRepository,
+                        opportunityCacheService: opportunityCacheService,
+                        opportunityRepository: opportunityRepository,
+                        dailyProductionBonusService: dailyProductionBonusService
                     )
-                    .id(
-                        selectedServer.rawValue
-                    )
-
+                    .id(selectedServer.rawValue)
                 } else {
-
                     ServerSelectionView { server in
-
-                        ServerPreferences
-                            .shared
-                            .save(
-                                server: server
-                            )
-
-                        selectedServer =
-                            server
+                        changeServer(server)
                     }
                 }
             }
-            .environment(
-                \.locale,
-                appLanguage.locale
-            )
+            .environment(\.locale, appLanguage.locale)
         }
+    }
+
+    // MARK: - Private Methods
+
+    private func changeServer(_ server: AlbionServer) {
+        ServerPreferences.shared.save(server: server)
+        selectedServer = server
     }
 }

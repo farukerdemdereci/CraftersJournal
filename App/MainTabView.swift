@@ -7,142 +7,106 @@
 
 import SwiftUI
 
-
 enum MainTab: Hashable {
     case opportunities
     case craft
     case settings
 }
 
-
 @MainActor
 struct MainTabView: View {
+
+    // MARK: - Dependencies
+
+    private let itemListService: ItemListServiceProtocol
+    private let marketDataRepository: CraftItemMarketDataRepositoryProtocol
+    private let opportunityCacheService: OpportunityCacheServiceProtocol
+
+    // MARK: - Properties
 
     let selectedServer: AlbionServer
     let onServerChange: (AlbionServer) -> Void
 
-    @Binding
-    var selectedTab: MainTab
+    @Binding var selectedTab: MainTab // State ile tanimladigim şeye binding ile erisebilirim.
 
+    // MARK: - State
 
-    @State
-    private var opportunitiesViewModel:
-        OpportunitiesViewModel
+    @State private var opportunitiesViewModel: OpportunitiesViewModel
+    @State private var craftItemListViewModel: CraftItemListViewModel
 
-    @State
-    private var craftItemListViewModel:
-        CraftItemListViewModel
-
+    // MARK: - Init
 
     init(
         selectedServer: AlbionServer,
         selectedTab: Binding<MainTab>,
         onServerChange: @escaping (AlbionServer) -> Void,
-        itemListService: ItemListServiceProtocol = ItemListService()
+        itemListService: ItemListServiceProtocol,
+        marketDataRepository: CraftItemMarketDataRepositoryProtocol,
+        opportunityCacheService: OpportunityCacheServiceProtocol,
+        opportunityRepository: OpportunityRepositoryProtocol,
+        dailyProductionBonusService: DailyProductionBonusServiceProtocol
     ) {
+        self.selectedServer = selectedServer
+        self._selectedTab = selectedTab
+        self.onServerChange = onServerChange
 
-        self.selectedServer =
-            selectedServer
+        self.itemListService = itemListService
+        self.marketDataRepository = marketDataRepository
+        self.opportunityCacheService = opportunityCacheService
 
-        self._selectedTab =
-            selectedTab
-
-        self.onServerChange =
-            onServerChange
-
-
-        _opportunitiesViewModel =
-            State(
-                initialValue:
-                    OpportunitiesViewModel(
-                        server:
-                            selectedServer,
-
-                        itemListService:
-                            itemListService
-                    )
+        _opportunitiesViewModel = State(
+            initialValue: OpportunitiesViewModel(
+                server: selectedServer,
+                itemListService: itemListService,
+                opportunityRepository: opportunityRepository,
+                dailyProductionBonusService: dailyProductionBonusService
             )
+        )
 
-
-        _craftItemListViewModel =
-            State(
-                initialValue:
-                    CraftItemListViewModel(
-                        itemListService:
-                            itemListService
-                    )
+        _craftItemListViewModel = State(
+            initialValue: CraftItemListViewModel(
+                itemListService: itemListService
             )
+        )
     }
 
+    // MARK: - Body
 
     var body: some View {
-
-        TabView(
-            selection:
-                $selectedTab
-        ) {
-
+        TabView(selection: $selectedTab) {
             OpportunitiesView(
-                viewModel:
-                    opportunitiesViewModel,
-
-                selectedServer:
-                    selectedServer,
-
-                onServerChange:
-                    onServerChange
+                itemListService: itemListService,
+                marketDataRepository: marketDataRepository,
+                opportunityCacheService: opportunityCacheService,
+                viewModel: opportunitiesViewModel,
+                selectedServer: selectedServer,
+                onServerChange: onServerChange
             )
             .tabItem {
-
-                Label(
-                    "Fırsatlar",
-                    systemImage:
-                        "chart.line.uptrend.xyaxis"
-                )
+                Label("Fırsatlar", systemImage: "chart.line.uptrend.xyaxis")
             }
-            .tag(
-                MainTab.opportunities
-            )
-
+            .tag(MainTab.opportunities)
 
             CraftItemListView(
-                viewModel:
-                    craftItemListViewModel,
-
-                selectedServer:
-                    selectedServer
+                itemListService: itemListService,
+                marketDataRepository: marketDataRepository,
+                opportunityCacheService: opportunityCacheService,
+                viewModel: craftItemListViewModel,
+                selectedServer: selectedServer
             )
             .tabItem {
-
-                Label(
-                    "Craft",
-                    systemImage:
-                        "hammer"
-                )
+                Label("Craft", systemImage: "hammer")
             }
-            .tag(
-                MainTab.craft
-            )
-
+            .tag(MainTab.craft)
 
             SettingsView(
-                selectedServer:
-                    selectedServer,
-
-                onServerChange:
-                    onServerChange
+                selectedServer: selectedServer,
+                onServerChange: onServerChange
             )
             .tabItem {
-
-                Label(
-                    "Settings",
-                    systemImage:
-                        "gearshape"
-                )
+                Label("Settings", systemImage: "gearshape")
             }
-            .tag(
-                MainTab.settings
-            )
+            .tag(MainTab.settings)
         }
     }
 }
